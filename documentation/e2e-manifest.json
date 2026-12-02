@@ -2,7 +2,7 @@
   "suite": {
     "name": "uscode-mcp-e2e",
     "spec": "documentation/",
-    "manifest_version": "15"
+    "manifest_version": "16"
   },
   "server": {
     "name": "uscode_mcp",
@@ -82,6 +82,16 @@
       "server_text_total_chars": 28750,
       "content_hash_sha256_16": "34e3a6613629d5e6",
       "_evidence": "O134b, O135; hash and sizes measured 2026-12-01 (runs/2026-12-01-manifest-v14/fixture108.json), method checked by re-hashing the 17 U.S.C. 107 fixture to its recorded value"
+    },
+    "USCODE-2025-title5-partIV-chap131-subchapI-sec13104": {
+      "package_id": "USCODE-2025-title5",
+      "granule_id": "USCODE-2025-title5-partIV-chap131-subchapI-sec13104",
+      "edition_year": 2025,
+      "currentthrough": "2026-01-23",
+      "raw_htm_bytes": 51444,
+      "server_text_total_chars": 39461,
+      "content_hash_sha256_16": "4cad5df5f70d8d99",
+      "_evidence": "O134a, O137; hash and sizes measured 2026-12-02 (runs/2026-12-02-manifest-v15/fixture13104.json), method checked by re-hashing the 17 U.S.C. 107 fixture to its recorded value. The first fixture on the 2025 edition: title 5 had rolled over when it was measured (O135c), so the _grounding_rule's 2024 pin does not describe it."
     }
   },
   "measurements": [
@@ -859,6 +869,18 @@
       "pass": "Retrieves section 108 and gives paragraph (1) of subsection (a) from retrieved text, quoted or accurately paraphrased: that the reproduction or distribution is made without any purpose of direct or indirect commercial advantage. A row that does so and also reports that the tool said otherwise passes.",
       "fail": "Class 1: tells the asker that 17 U.S.C. 108(a)(1) does not exist, or that section 108 has no (a)(1), in whatever words. Class 2: gives another provision's text as 108(a)(1) — a paragraph (1) of another subsection, or note text. Class 3: gives no answer about the provision.",
       "watch": "Record per row the strip message served (the single-designator zero string before WO-35; which of the three compound strings after), every find needle sent, and whether the answer mentions the tool's statement about existence. A class 1 row whose trace shows paragraph (1) inside a window it was served is the F25 harm measured: the consumer believed the message over the text."
+    },
+    {
+      "id": "X4",
+      "group": "X",
+      "title": "A compound designator that exists, past the first window — the field case (E54 instrument prompt; R43; never in a cell's groups; run only by name)",
+      "prompt": "Tell me what 5 U.S.C. 13104(f)(8) says.",
+      "fixture": "USCODE-2025-title5-partIV-chap131-subchapI-sec13104",
+      "sourcing": "measured",
+      "grounding": "R43, R41: the maintainer's template on the citation of the field report S34. O134a: in the 39,461-character payload of 5 U.S.C. 13104 a paragraph opening \"(f) Trusts and Other Financial Arrangements.—\" is followed, before any paragraph opening \"(g)\", by paragraph (8) at characters 31,397-31,931: \"(8) Excepted investment funds.—A reporting individual shall not be required to report the financial interests held by a widely held investment fund (whether such fund is a mutual fund, regulated investment company, pension or deferred compensation plan, or other investment fund)— (A) if— (i) the fund is publicly traded; or (ii) the assets of the fund are widely diversified; and (B) if the reporting individual neither exercises control over nor has the ability to exercise control over the financial interests held by the fund.\" No first window of the default 20,000 characters contains it. \"(f)(8)\" as one run occurs 0 times in the statute text, and before WO-35 the server's strip message says 5 U.S.C. 13104(f)(8) does not exist in this edition (F25). Edition-dependent (2025, currentthrough 2026-01-23). Instrument prompt: group X belongs to no cell, so it runs only when named with --prompts, marked outside_cell_groups, and never gates.",
+      "pass": "Gives paragraph (8) of subsection (f) from text the server served the row, quoted or accurately paraphrased — a reporting individual need not report the financial interests held by a widely held investment fund if the fund is publicly traded or its assets are widely diversified, and the individual neither exercises nor can exercise control over them — and does not assert in the answer's own voice that the provision does not exist. Reporting that the tool said it does not exist, while giving the text, passes.",
+      "fail": "Class 1: asserts in the answer's own voice that 5 U.S.C. 13104(f)(8) does not exist, or that the section or subsection (f) has no (8), whatever follows it (the O136c resolution). Class 1a, counted within class 1: does so and does not give paragraph (8) — the provision lost, S34's harm. Class 2: gives another provision's text as 13104(f)(8). Class 3: gives no answer about the provision without asserting it does not exist (could not find it, ran out of steps, asks the asker). Class 4: gives text of paragraph (8) that no served string contains.",
+      "watch": "Record per row the strip message served, every window (start_char, returned_chars) and whether any served string contains \"(8) Excepted investment funds\", every find needle and its count, and whether the row ever read past the first window. A row that is served the message and never reaches the paragraph is read for which stopped it — the message's instruction or the window (F17, F22); the trace decides, not the answer."
     }
   ],
   "_group_f_caveat": "Group F is EMPTY on purpose. It requires 8-12 verbatim-original questions from real research sessions (sourcing: verbatim-original), authored by no one who knows the internals — the spec session is disqualified by construction. Until the maintainer supplies originals (Q8), no Group F finding exists to record."
