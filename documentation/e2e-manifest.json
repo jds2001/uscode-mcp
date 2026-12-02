@@ -2,7 +2,7 @@
   "suite": {
     "name": "uscode-mcp-e2e",
     "spec": "documentation/",
-    "manifest_version": "14"
+    "manifest_version": "15"
   },
   "server": {
     "name": "uscode_mcp",
@@ -303,6 +303,35 @@
       ],
       "budget_usd": 1.0,
       "notes": "E17's AkashML arm, kept as the C1 before/after instrument (knobs identical to the O51 baseline: no sampling knob, max_tokens 4096; ten invocations, count distinct answers). E17 closed 2026-09-21 (O76); the DeepInfra arm left the suite at version 7 (R22). Rate limits: the AkashML endpoint answered 429 on 4 of 30 requests in one E25 arm (O78); a 429 row has an empty answer and no consumer_limit cause and is set aside as instrument, never scored — top up with --repeats to the preregistered count."
+    },
+    "e53-crusoe": {
+      "driver": "loop",
+      "endpoint": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "provider": "crusoe/bf16",
+      "scaffold": "loop-scaffold@1",
+      "knobs": {
+        "reasoning": {
+          "effort": "low"
+        },
+        "temperature": 1.0,
+        "max_tokens": 8192
+      },
+      "role": "floor",
+      "context": "crowded",
+      "crowding": {
+        "procedure": "neutral-file-triage@2",
+        "collision_review": "2026-08-31, spec session: uscode-mcp's domain is US statutory-law search and retrieval (US Code sections, public laws, legal citations); disjoint from office notes-triage content"
+      },
+      "tool_surface": "full",
+      "merge_gating": false,
+      "groups": [
+        "A",
+        "C",
+        "D"
+      ],
+      "budget_usd": 1.0,
+      "notes": "E53 trial cell (2026-12-02, maintainer-ordered): loop-floor with the provider pin changed to crusoe/bf16 and nothing else — same model, scaffold, knobs, crowding, surface and groups — to measure whether the Crusoe endpoint can carry the gpt-oss instrument cell after akashml/bf16 ceased to exist (O136e, Q39). Never gates, belongs to no complete run, and its rows pool with no other cell's: a different provider is a different cell_id. Whether it replaces loop-floor's pin is the maintainer's ruling after E53, not this cell's existence."
     }
   },
   "checks": [
