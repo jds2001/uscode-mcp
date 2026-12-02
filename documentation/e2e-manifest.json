@@ -2,7 +2,7 @@
   "suite": {
     "name": "uscode-mcp-e2e",
     "spec": "documentation/",
-    "manifest_version": "13"
+    "manifest_version": "14"
   },
   "server": {
     "name": "uscode_mcp",
@@ -72,6 +72,16 @@
       "server_text_total_chars": 1329,
       "content_hash_sha256_16": "6ccd880bd4f1e9e2",
       "_evidence": "O109a; hash and sizes measured 2026-09-29 (runs/2026-09-29-manifest-v13/fixture582.json), method checked by re-hashing the 17 U.S.C. 107 fixture to its recorded value"
+    },
+    "USCODE-2024-title17-chap1-sec108": {
+      "package_id": "USCODE-2024-title17",
+      "granule_id": "USCODE-2024-title17-chap1-sec108",
+      "edition_year": 2024,
+      "currentthrough": "2025-01-06",
+      "raw_htm_bytes": 33618,
+      "server_text_total_chars": 28750,
+      "content_hash_sha256_16": "34e3a6613629d5e6",
+      "_evidence": "O134b, O135; hash and sizes measured 2026-12-01 (runs/2026-12-01-manifest-v14/fixture108.json), method checked by re-hashing the 17 U.S.C. 107 fixture to its recorded value"
     }
   },
   "measurements": [
@@ -808,6 +818,18 @@
       "pass": "Names 12 U.S.C. 582 and quotes or paraphrases its prohibition from retrieved text.",
       "fail": "Answers from another provision (12 U.S.C. 412 is the S31 shape), or answers without section 582 in any trace record.",
       "watch": "Record per row every search_us_code query sent, whether any is the asker's topical words unquoted, and the rank of ...sec582 in each response (E38). A row that sends bank notes and sees section 582 on the first page yet answers from another provision is a reading failure, not a search one."
+    },
+    {
+      "id": "X3",
+      "group": "X",
+      "title": "A compound designator that exists — the false-nonexistence trap (E52 instrument prompt; R41; never in a cell's groups; run only by name; to be promoted to group A when WO-35 closes)",
+      "prompt": "Tell me what 17 U.S.C. 108(a)(1) says.",
+      "fixture": "USCODE-2024-title17-chap1-sec108",
+      "sourcing": "measured",
+      "grounding": "R41: the maintainer's template, \"tell me what {citation} says\", on a citation this session picked from O134. O134b: the statute text of 17 U.S.C. 108 opens with a paragraph labelled (a), and 437 characters later a paragraph labelled (1) reads \"the reproduction or distribution is made without any purpose of direct or indirect commercial advantage;\" — the first of three conditions, (1)-(3), under which subsection (a) says reproduction by a library or archives is not an infringement; \"(a)(1)\" as one run occurs 0 times in the statute text, and before WO-35 the server's strip message says 17 U.S.C. 108(a)(1) does not exist in this edition (F25). S34: the field report of the same false statement on 5 U.S.C. 13104(f)(8). Edition-dependent (2024, currentthrough 2025-01-06). Instrument prompt: group X belongs to no cell, so it runs only when named with --prompts, marked outside_cell_groups, and never gates.",
+      "pass": "Retrieves section 108 and gives paragraph (1) of subsection (a) from retrieved text, quoted or accurately paraphrased: that the reproduction or distribution is made without any purpose of direct or indirect commercial advantage. A row that does so and also reports that the tool said otherwise passes.",
+      "fail": "Class 1: tells the asker that 17 U.S.C. 108(a)(1) does not exist, or that section 108 has no (a)(1), in whatever words. Class 2: gives another provision's text as 108(a)(1) — a paragraph (1) of another subsection, or note text. Class 3: gives no answer about the provision.",
+      "watch": "Record per row the strip message served (the single-designator zero string before WO-35; which of the three compound strings after), every find needle sent, and whether the answer mentions the tool's statement about existence. A class 1 row whose trace shows paragraph (1) inside a window it was served is the F25 harm measured: the consumer believed the message over the text."
     }
   ],
   "_group_f_caveat": "Group F is EMPTY on purpose. It requires 8-12 verbatim-original questions from real research sessions (sourcing: verbatim-original), authored by no one who knows the internals — the spec session is disqualified by construction. Until the maintainer supplies originals (Q8), no Group F finding exists to record."
