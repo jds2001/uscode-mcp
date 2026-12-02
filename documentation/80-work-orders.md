@@ -484,7 +484,7 @@ Then add a unit test that fails if any served string — `instructions`, every t
 
 ## WO-35 — a compound designator is checked level by level, and is never said not to exist because it is not printed as one run (F25; contract in `40-tools.md`, "A compound designator is checked level by level"; measured basis E50, O134)
 
-**Status:** ISSUED 2026-12-01. One part, one commit; this session probes the served strings from a fresh process before closing it. Consumer effect preregistered as E52 (prompt `X3`, R41); if this lands before E52's before arm has run, the arm runs from a worktree at the last commit before it, as E38's did.
+**Status:** ISSUED 2026-12-01; wording approved by the maintainer 2026-12-02 (R42). One part, one commit; this session probes the served strings from a fresh process before closing it. Consumer effect preregistered as E52 (prompt `X3`, R41); if this lands before E52's before arm has run, the arm runs from a worktree at the last commit before it, as E38's did.
 
 **What it is.** A field session asked for `5 U.S.C. 13104(f)(8)` and was told "5 U.S.C. 13104(f)(8) does not exist in this edition", with instructions to tell the asker so; the provision is in the returned payload (S34, reproduced O134a). The build is faithful to WO-19: the contract counted the stripped suffix as one literal, and the Code prints "(f)" and "(8)" at two different paragraphs. Seven of nine sampled compound designators that exist are served the false statement, and so are `552(a)(1)-(3)` and `552(a), (b)` (O134b–c). This order replaces the one-literal count for every suffix that is more than a single parenthesized group.
 
