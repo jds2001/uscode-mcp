@@ -430,3 +430,11 @@ Ruled: **(a)** A second prompt of R41's form goes in, on `5 U.S.C. 13104(f)(8)` 
 Maintainer, 2026-12-09, verbatim (spelling corrected): "yes, we can add that as an instrument prompt."
 
 Ruled: the prompt Q40 proposed — "Tell me what 28 U.S.C. 1332(f) says.", a single designator that names no subsection and is served a nonzero count (O140d) — is added as an instrument prompt in group X, sourcing `measured`, never gating, and run on the floor cells. What follows from its rows is not ruled here.
+
+## R45 — 2026-12-09, Q39 and Q38(c) ruled: repin the gpt-oss cell after the after arms, then run E51
+
+Maintainer, 2026-12-09, verbatim (spelling corrected): "Let's do the Q39 repin once we're finished with the after arm, and then we can run E51"
+
+Ruled: **(a)** Q39: `loop-floor` is repinned to `crusoe/bf16`, the option this session recommended and E53 measured as usable (O137). It is done after the after arms of E52 and E54 have been run and scored, so that no manifest change lands under a running experiment. **(b)** Q38(c): E51 — the size of the hyphenated-sibling over-match, F26 — is run after the repin. **(c)** Order of work: after arms scored; manifest changes (the repin, and R44's prompt); E51.
+
+This session's reading, recorded so it can be overruled: the recommendation the maintainer is adopting had three parts — repin `loop-floor`, retire `e17-akashml` (the same dead endpoint), and treat the first complete run on the new pin as a new baseline, not a continuation. All three are carried out. The trial cell `e53-crusoe` stays until E52 and E54 are closed, since their rows are on it.
