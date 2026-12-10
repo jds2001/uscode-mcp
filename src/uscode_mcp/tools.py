@@ -457,8 +457,130 @@ def _count_in_field(text: str, needle: str, structure: dict[str, Any], field: st
     return sum(len(occurrence_offsets(text[f["start_char"] : f["end_char"]], needle)) for f in spans)
 
 
+# The three compound-designator strip messages, contractual character for character
+# (40-tools.md, "A compound designator is checked level by level", WO-35, F25). The Code
+# prints each level of a designator at the paragraph it opens, so a path such as
+# "(f)(8)" is printed as one run nowhere; counted as one literal, 7 of 9 sampled
+# compound designators that exist were served "does not exist in this edition" (O134).
+# Nonexistence is asserted only when the check fails; a pass claims nothing either way.
+COMPOUND_FAILS_MESSAGE = (
+    "Subsection suffix '{designator}' was stripped and the whole containing section {citation} is returned. "
+    "The Code prints each level of a designator at the paragraph it opens, a subdivision after the one that "
+    "contains it, and {reason} — so {citation}{designator} does not exist as cited in this edition. Tell the "
+    "person asking that, name the part that is missing ('{component}'), and say what the section does contain. "
+    "A request for a provision that does not exist is answered by saying so, not by quoting the nearest label. "
+    "What follows is for the tool caller, not the person asking: structure lists the section's fields and find "
+    "locates text within the returned payload."
+)
+COMPOUND_REASON_ABSENT = "'{component}' occurs 0 times in the statute text of {citation}"
+COMPOUND_REASON_CHAIN = "no '{component}' follows '{prefix}' anywhere in the statute text of {citation}"
+COMPOUND_PASSES_MESSAGE = (
+    "Subsection suffix '{designator}' was stripped and the whole containing section {citation} is returned. "
+    "Whether {citation}{designator} exists was not determined, and nothing here says it does not: the Code "
+    "prints each level of a designator at the paragraph it opens, not as one run, and each part of "
+    "'{designator}' occurs in the statute text ({counts}). Do not tell the person asking that it does not "
+    "exist unless you have read the section and it is not there. What follows is for the tool caller, not the "
+    "person asking: use find with '{first}' to locate the paragraph that opens with it, then read on from that "
+    "offset for the paragraph that opens with {rest}; a hit inside a sentence is a cross-reference, not the "
+    "provision."
+)
+COMPOUND_RUN_SENTENCE = (
+    " '{designator}' also occurs {n_run} times as one run, which may be the provision's own label or a "
+    "cross-reference to it."
+)
+COMPOUND_NOT_CHECKED_MESSAGE = (
+    "Subsection suffix '{designator}' was stripped and the whole containing section {citation} is returned; "
+    "whether the section has {designator} was not checked. What follows is for the tool caller, not the person "
+    "asking: the Code prints each level of a designator at the paragraph it opens, so use find with '{first}' "
+    "to locate the paragraph that opens with it and read on from there."
+)
+
+_GROUP_RE = re.compile(r"\([^()]*\)")
+
+
+def _classify_suffix(designator: str) -> tuple[str, list[str]]:
+    """(kind, components): the suffix's parenthesized groups in order, and whether it
+    is a `single` designator (exactly one group), a `path` (two or more groups and
+    nothing else), `mixed` (any other suffix with a group), or `none` (no group —
+    outside both contracts; served as before, as one literal)."""
+    components = _GROUP_RE.findall(designator)
+    if not components:
+        return "none", components
+    if "".join(components) == designator:
+        return ("single" if len(components) == 1 else "path"), components
+    return "mixed", components
+
+
+def _field_spans(structure: dict[str, Any], field: str) -> list[tuple[int, int]] | None:
+    """The (start, end) extents of `field` in text order; None when not located."""
+    if structure.get("omitted") or not isinstance(structure.get("fields"), list):
+        return None
+    spans = sorted((f["start_char"], f["end_char"]) for f in structure["fields"] if f.get("field") == field)
+    return spans or None
+
+
+def _first_at_or_after(text: str, spans: list[tuple[int, int]], needle: str, pos: int) -> int | None:
+    """End offset of the first match of `needle` (as `find` matches) inside the spans
+    starting at or after `pos`; None when there is none."""
+    pattern = re.compile(re.escape(needle), re.IGNORECASE)
+    for start, end in spans:
+        m = pattern.search(text, max(start, pos), end)
+        if m is not None:
+            return m.end()
+    return None
+
+
+def _compound_strip_message(
+    designator: str, kind: str, components: list[str], citation: str, text: str, structure: dict[str, Any]
+) -> str:
+    """The level-by-level check for a path or mixed suffix (WO-35, F25)."""
+    first = components[0]
+    spans = _field_spans(structure, "statute")
+    if spans is None:
+        return COMPOUND_NOT_CHECKED_MESSAGE.format(designator=designator, citation=citation, first=first)
+
+    def count(needle: str) -> int:
+        return sum(len(occurrence_offsets(text[s:e], needle)) for s, e in spans)
+
+    counts = {c: count(c) for c in dict.fromkeys(components)}
+    reason = component = None
+    absent = next((c for c in components if counts[c] == 0), None)
+    if absent is not None:
+        component = absent
+        reason = COMPOUND_REASON_ABSENT.format(component=component, citation=citation)
+    elif kind == "path":
+        pos = 0
+        for i, c in enumerate(components):
+            end = _first_at_or_after(text, spans, c, pos)
+            if end is None:
+                component = c
+                reason = COMPOUND_REASON_CHAIN.format(component=c, prefix="".join(components[:i]), citation=citation)
+                break
+            pos = end
+    if reason is not None:
+        return COMPOUND_FAILS_MESSAGE.format(
+            designator=designator, citation=citation, reason=reason, component=component
+        )
+    message = COMPOUND_PASSES_MESSAGE.format(
+        designator=designator,
+        citation=citation,
+        counts=", ".join(f"'{c}' {n} {'time' if n == 1 else 'times'}" for c, n in counts.items()),
+        first=first,
+        rest=", then ".join(f"'{c}'" for c in components[1:]),
+    )
+    if kind == "path":
+        n_run = count(designator)
+        if n_run:
+            message += COMPOUND_RUN_SENTENCE.format(designator=designator, n_run=n_run)
+    return message
+
+
 def _subsection_strip_message(designator: str, citation: str, text: str, structure: dict[str, Any]) -> str:
-    """Choose among the three strip messages from the counts (WO-19, R30)."""
+    """Choose the strip message: the level-by-level check for a path or mixed suffix
+    (WO-35); otherwise the three counted messages (WO-19, R30)."""
+    kind, components = _classify_suffix(designator)
+    if kind in ("path", "mixed"):
+        return _compound_strip_message(designator, kind, components, citation, text, structure)
     n_statute = _count_in_field(text, designator, structure, "statute")
     if n_statute is None:
         return SUBSECTION_NOT_CHECKED_MESSAGE.format(designator=designator, citation=citation)

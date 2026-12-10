@@ -263,11 +263,20 @@ class TestStripMessageNamesItsReader:
             SUBSECTION_ZERO.format(d="(b)", c="17 U.S.C. 107", notes=SUBSECTION_ZERO_NO_NOTES)
         ]
 
-    async def test_multi_level_designator_is_counted_whole(self, make_client):
+    async def test_multi_level_designator_is_no_longer_counted_whole(self, make_client):
+        # WO-35 (F25) replaced the one-literal count for every suffix of more than one
+        # group; its strings are pinned in test_compound_designator.py. Here: none of the
+        # WO-19 single-designator strings is served for a path.
         html = fielded_section("<p>(h)(2)(A) deep. (h)(2)(a) lower. (h)(2) partial.</p>", "<p>(h)(2)(A) in notes.</p>")
         out = await tools.get_us_code_section(self._client(make_client, html), citation="17 U.S.C. 107(h)(2)(A)")
         assert out["normalization"]["stripped_subsection"] == "(h)(2)(A)"
-        assert out["normalization"]["messages"] == [SUBSECTION_NONZERO.format(d="(h)(2)(A)", c="17 U.S.C. 107", n=2)]
+        (message,) = out["normalization"]["messages"]
+        assert message != SUBSECTION_NONZERO.format(d="(h)(2)(A)", c="17 U.S.C. 107", n=2)
+        assert "Whether 17 U.S.C. 107(h)(2)(A) exists was not determined" in message
+        assert message.endswith(
+            "'(h)(2)(A)' also occurs 2 times as one run, which may be the provision's own label "
+            "or a cross-reference to it."
+        )
 
     async def test_reading_call_still_counts_from_the_derived_structure(self, make_client):
         html = fielded_section(NO_B_STATUTE, GUIDELINES_WITH_B)
