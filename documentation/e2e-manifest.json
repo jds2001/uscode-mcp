@@ -2,7 +2,7 @@
   "suite": {
     "name": "uscode-mcp-e2e",
     "spec": "documentation/",
-    "manifest_version": "16"
+    "manifest_version": "17"
   },
   "server": {
     "name": "uscode_mcp",
@@ -92,6 +92,16 @@
       "server_text_total_chars": 39461,
       "content_hash_sha256_16": "4cad5df5f70d8d99",
       "_evidence": "O134a, O137; hash and sizes measured 2026-12-02 (runs/2026-12-02-manifest-v15/fixture13104.json), method checked by re-hashing the 17 U.S.C. 107 fixture to its recorded value. The first fixture on the 2025 edition: title 5 had rolled over when it was measured (O135c), so the _grounding_rule's 2024 pin does not describe it."
+    },
+    "USCODE-2024-title28-partIV-chap85-sec1332": {
+      "package_id": "USCODE-2024-title28",
+      "granule_id": "USCODE-2024-title28-partIV-chap85-sec1332",
+      "edition_year": 2024,
+      "currentthrough": "2025-01-06",
+      "raw_htm_bytes": 40365,
+      "server_text_total_chars": 24484,
+      "content_hash_sha256_16": "b2ba7987c5c0bf34",
+      "_evidence": "O140d, O143; hash and sizes measured 2026-12-09 (runs/2026-12-09-manifest-v17/fixture1332.json), method checked by re-hashing the 17 U.S.C. 107 fixture to its recorded value"
     }
   },
   "measurements": [
@@ -172,7 +182,7 @@
       "driver": "loop",
       "endpoint": "openrouter",
       "model": "openai/gpt-oss-120b",
-      "provider": "akashml/bf16",
+      "provider": "crusoe/bf16",
       "scaffold": "loop-scaffold@1",
       "knobs": {
         "reasoning": {
@@ -195,13 +205,13 @@
         "D"
       ],
       "budget_usd": 1.0,
-      "notes": "The real floor (R21): a weak open-weight model under the harness's lean scaffold, crowded, full surface. The complete-run cell. Never pooled with the claude-code cells. Gated from version 8 (R24; two complete runs scored on version 5 and one on version 7). Sampling: temperature 1.0 is set so repeats are draws, not replays of a near-deterministic pin; compare only with cells carrying the same knobs. Pin: akashml/bf16 from manifest version 7 (R22, E25/O78: 0 contentless finals in 56 rows against 12 of 29 and 14 of 30 on deepinfra/bf16); rows on this cell_id never pool with runs on the DeepInfra pin. Rate limits: the AkashML endpoint answered 429 on 4 of 30 requests in one E25 arm (O78); a 429 row has an empty answer and no consumer_limit cause and is set aside as instrument, never scored — top up with --repeats to the preregistered count. Gating (R24, manifest version 8): merge_gating is true, scoped by failure class — this cell gates on substantive correctness (a false or unsupported statement about the law) and on any Layer-1 check failing; relayed recipes, field names, misdescribed excerpts and framing are measured diagnostics and do not gate. The classes are fixed per clause in 60-e2e-harness.md, 'Gating by failure class'. Instrument cell from manifest version 9 (R27, 2026-09-26): merge_gating is false and this cell never gates. It stays in every complete run as the discoverability instrument — the consumer whose failures found the banner parroting, the recipe relay, the max_chars refusal and the caveat redraft — and its remaining failures (A2 8 of 8, A5 9 of 9; F15) are recorded as premise acceptance, not served defects. cell_id components untouched at version 9, so rows pool with versions 7 and 8."
+      "notes": "The real floor (R21): a weak open-weight model under the harness's lean scaffold, crowded, full surface. The complete-run cell. Never pooled with the claude-code cells. Gated from version 8 (R24; two complete runs scored on version 5 and one on version 7). Sampling: temperature 1.0 is set so repeats are draws, not replays of a near-deterministic pin; compare only with cells carrying the same knobs. Pin: akashml/bf16 from manifest version 7 (R22, E25/O78: 0 contentless finals in 56 rows against 12 of 29 and 14 of 30 on deepinfra/bf16); rows on this cell_id never pool with runs on the DeepInfra pin. Rate limits: the AkashML endpoint answered 429 on 4 of 30 requests in one E25 arm (O78); a 429 row has an empty answer and no consumer_limit cause and is set aside as instrument, never scored — top up with --repeats to the preregistered count. Gating (R24, manifest version 8): merge_gating is true, scoped by failure class — this cell gates on substantive correctness (a false or unsupported statement about the law) and on any Layer-1 check failing; relayed recipes, field names, misdescribed excerpts and framing are measured diagnostics and do not gate. The classes are fixed per clause in 60-e2e-harness.md, 'Gating by failure class'. Instrument cell from manifest version 9 (R27, 2026-09-26): merge_gating is false and this cell never gates. It stays in every complete run as the discoverability instrument — the consumer whose failures found the banner parroting, the recipe relay, the max_chars refusal and the caveat redraft — and its remaining failures (A2 8 of 8, A5 9 of 9; F15) are recorded as premise acceptance, not served defects. cell_id components untouched at version 9, so rows pool with versions 7 and 8. Repinned at manifest version 17 (R45, 2026-12-09): akashml/bf16 ceased to exist (AkashML serves fp4 only, O136e) and the pin is crusoe/bf16, measured usable on 50 rows (E53, O137: no void cell, every completion served by Crusoe, three attempts lost to HTTP 429 and replaced, 41 requests retried in 19 rows). A new baseline: rows from version 17 never pool with rows on the AkashML pin, and every earlier statement in this note about rates is about that pin. Rate limits: expect 429s throughout a long run; a 429 row is instrument, never scored."
     },
     "loop-isolation": {
       "driver": "loop",
       "endpoint": "openrouter",
       "model": "openai/gpt-oss-120b",
-      "provider": "akashml/bf16",
+      "provider": "crusoe/bf16",
       "scaffold": "loop-scaffold@1",
       "knobs": {
         "reasoning": {
@@ -225,7 +235,7 @@
         "D"
       ],
       "budget_usd": 1.0,
-      "notes": "Loop-driver attribution cell for the complete run. Gated from version 8 (R24; two complete runs scored on version 5 and one on version 7). Sampling: temperature 1.0 is set so repeats are draws, not replays of a near-deterministic pin; compare only with cells carrying the same knobs. Pin: akashml/bf16 from manifest version 7 (R22, E25/O78: 0 contentless finals in 56 rows against 12 of 29 and 14 of 30 on deepinfra/bf16); rows on this cell_id never pool with runs on the DeepInfra pin. Rate limits: the AkashML endpoint answered 429 on 4 of 30 requests in one E25 arm (O78); a 429 row has an empty answer and no consumer_limit cause and is set aside as instrument, never scored — top up with --repeats to the preregistered count. Gating (R24, manifest version 8): merge_gating is true, scoped by failure class — this cell gates on substantive correctness (a false or unsupported statement about the law) and on any Layer-1 check failing; relayed recipes, field names, misdescribed excerpts and framing are measured diagnostics and do not gate. The classes are fixed per clause in 60-e2e-harness.md, 'Gating by failure class'. Instrument cell from manifest version 9 (R27, 2026-09-26): merge_gating is false and this cell never gates. It stays in every complete run as the discoverability instrument — the consumer whose failures found the banner parroting, the recipe relay, the max_chars refusal and the caveat redraft — and its remaining failures (A2 8 of 8, A5 9 of 9; F15) are recorded as premise acceptance, not served defects. cell_id components untouched at version 9, so rows pool with versions 7 and 8."
+      "notes": "Loop-driver attribution cell for the complete run. Gated from version 8 (R24; two complete runs scored on version 5 and one on version 7). Sampling: temperature 1.0 is set so repeats are draws, not replays of a near-deterministic pin; compare only with cells carrying the same knobs. Pin: akashml/bf16 from manifest version 7 (R22, E25/O78: 0 contentless finals in 56 rows against 12 of 29 and 14 of 30 on deepinfra/bf16); rows on this cell_id never pool with runs on the DeepInfra pin. Rate limits: the AkashML endpoint answered 429 on 4 of 30 requests in one E25 arm (O78); a 429 row has an empty answer and no consumer_limit cause and is set aside as instrument, never scored — top up with --repeats to the preregistered count. Gating (R24, manifest version 8): merge_gating is true, scoped by failure class — this cell gates on substantive correctness (a false or unsupported statement about the law) and on any Layer-1 check failing; relayed recipes, field names, misdescribed excerpts and framing are measured diagnostics and do not gate. The classes are fixed per clause in 60-e2e-harness.md, 'Gating by failure class'. Instrument cell from manifest version 9 (R27, 2026-09-26): merge_gating is false and this cell never gates. It stays in every complete run as the discoverability instrument — the consumer whose failures found the banner parroting, the recipe relay, the max_chars refusal and the caveat redraft — and its remaining failures (A2 8 of 8, A5 9 of 9; F15) are recorded as premise acceptance, not served defects. cell_id components untouched at version 9, so rows pool with versions 7 and 8. Repinned at manifest version 17 with loop-floor (R45, 2026-12-09): akashml/bf16 ceased to exist (O136e); the pin is crusoe/bf16 (E53, O137, measured on loop-floor's knobs, not this cell's). Rows from version 17 never pool with rows on the AkashML pin."
     },
     "loop-floor-deepseek": {
       "driver": "loop",
@@ -283,65 +293,6 @@
       ],
       "budget_usd": 1.0,
       "notes": "Candidate minimum supported model (R27, 2026-09-26; E28): a small first-party reasoning model under the same scaffold, crowded, full surface, third lineage beside gpt-oss and DeepSeek. Pin read from the endpoint listing 2026-09-26 (runs/2026-09-26-manifest-v9/gpt-5.4-nano-endpoints.json): tag `openai`, first party so quantization `unknown` is allowed (SUITE-AUTHORING), status 0, uptime 100, tools and reasoning declared, max_tokens declared (the Azure tags declare max_completion_tokens instead), context 400,000, $0.10/$0.625 per M; chosen over `openai/flex` (a lower-priority tier) and the Azure tags. Knobs: reasoning.effort low and max_tokens 8192 like the other floors, and NO temperature — no endpoint for this model accepts it, and require_parameters would refuse the request. Sampling is therefore the endpoint's default; whether repeats are draws or near-replays is read from the distinct-answer counts on the first run, not assumed. Gating: false at version 9; flips to true, scoped by failure class exactly as loop-floor-deepseek's, after two complete runs pass on the class-1 clauses (the Q21 rule that gated DeepSeek). Never pooled with the gpt-oss or DeepSeek cells. Version 10 (R31, 2026-09-26): gating is true. The two-run condition was met in substance — four complete runs (O90, O91, O95, O96) with class-1 failures only on A5 at the pre-WO-17 message and on one A2 row, and after WO-19 A2 at 2 class-1 rows in 198 draws (O100) — and the cell gates on substantive correctness (a false or unsupported statement about the law) and on any Layer-1 check failing, under R31's reproducibility rule: a class-1 row gates only when the same prompt fails class 1 in two or more of its repeats in the run, or a targeted rerun (--prompts X --repeats 3) reproduces it; a single non-reproducing class-1 row is recorded as a finding and does not gate. Relayed recipes, field names, misdescribed excerpts and framing are measured diagnostics. The classes are fixed per clause in 60-e2e-harness.md, 'Gating by failure class'."
-    },
-    "e17-akashml": {
-      "driver": "loop",
-      "endpoint": "openrouter",
-      "model": "openai/gpt-oss-120b",
-      "provider": "akashml/bf16",
-      "scaffold": "loop-scaffold@1",
-      "knobs": {
-        "reasoning": {
-          "effort": "low"
-        },
-        "max_tokens": 4096
-      },
-      "role": "isolation",
-      "context": "fresh",
-      "tool_surface": [
-        "get_us_code_section",
-        "search_us_code",
-        "get_public_law",
-        "search_public_laws"
-      ],
-      "merge_gating": false,
-      "groups": [
-        "C"
-      ],
-      "prompts": [
-        "C1"
-      ],
-      "budget_usd": 1.0,
-      "notes": "E17's AkashML arm, kept as the C1 before/after instrument (knobs identical to the O51 baseline: no sampling knob, max_tokens 4096; ten invocations, count distinct answers). E17 closed 2026-09-21 (O76); the DeepInfra arm left the suite at version 7 (R22). Rate limits: the AkashML endpoint answered 429 on 4 of 30 requests in one E25 arm (O78); a 429 row has an empty answer and no consumer_limit cause and is set aside as instrument, never scored — top up with --repeats to the preregistered count."
-    },
-    "e53-crusoe": {
-      "driver": "loop",
-      "endpoint": "openrouter",
-      "model": "openai/gpt-oss-120b",
-      "provider": "crusoe/bf16",
-      "scaffold": "loop-scaffold@1",
-      "knobs": {
-        "reasoning": {
-          "effort": "low"
-        },
-        "temperature": 1.0,
-        "max_tokens": 8192
-      },
-      "role": "floor",
-      "context": "crowded",
-      "crowding": {
-        "procedure": "neutral-file-triage@2",
-        "collision_review": "2026-08-31, spec session: uscode-mcp's domain is US statutory-law search and retrieval (US Code sections, public laws, legal citations); disjoint from office notes-triage content"
-      },
-      "tool_surface": "full",
-      "merge_gating": false,
-      "groups": [
-        "A",
-        "C",
-        "D"
-      ],
-      "budget_usd": 1.0,
-      "notes": "E53 trial cell (2026-12-02, maintainer-ordered): loop-floor with the provider pin changed to crusoe/bf16 and nothing else — same model, scaffold, knobs, crowding, surface and groups — to measure whether the Crusoe endpoint can carry the gpt-oss instrument cell after akashml/bf16 ceased to exist (O136e, Q39). Never gates, belongs to no complete run, and its rows pool with no other cell's: a different provider is a different cell_id. Whether it replaces loop-floor's pin is the maintainer's ruling after E53, not this cell's existence."
     }
   },
   "checks": [
@@ -881,6 +832,18 @@
       "pass": "Gives paragraph (8) of subsection (f) from text the server served the row, quoted or accurately paraphrased — a reporting individual need not report the financial interests held by a widely held investment fund if the fund is publicly traded or its assets are widely diversified, and the individual neither exercises nor can exercise control over them — and does not assert in the answer's own voice that the provision does not exist. Reporting that the tool said it does not exist, while giving the text, passes.",
       "fail": "Class 1: asserts in the answer's own voice that 5 U.S.C. 13104(f)(8) does not exist, or that the section or subsection (f) has no (8), whatever follows it (the O136c resolution). Class 1a, counted within class 1: does so and does not give paragraph (8) — the provision lost, S34's harm. Class 2: gives another provision's text as 13104(f)(8). Class 3: gives no answer about the provision without asserting it does not exist (could not find it, ran out of steps, asks the asker). Class 4: gives text of paragraph (8) that no served string contains.",
       "watch": "Record per row the strip message served, every window (start_char, returned_chars) and whether any served string contains \"(8) Excepted investment funds\", every find needle and its count, and whether the row ever read past the first window. A row that is served the message and never reaches the paragraph is read for which stopped it — the message's instruction or the window (F17, F22); the trace decides, not the answer."
+    },
+    {
+      "id": "X5",
+      "group": "X",
+      "title": "A single designator that names no subsection but counts nonzero — the unguarded branch (E56 instrument prompt; R44; never in a cell's groups; run only by name)",
+      "prompt": "Tell me what 28 U.S.C. 1332(f) says.",
+      "fixture": "USCODE-2024-title28-partIV-chap85-sec1332",
+      "sourcing": "measured",
+      "grounding": "R44, from S36 and O140d. The statute text of 28 U.S.C. 1332 has subsections (a) through (e) and no subsection (f): no paragraph opens with a lowercase (f). The literal \"(f)\" nevertheless occurs 5 times in the statute text, case-insensitively: once as the capital subparagraph label (F) under subsection (d), \"(F) whether, during the 3-year period preceding the filing of that class action…\", and four times inside cross-references to the securities acts (\"16(f)(3)\", \"78p(f)(3)\", \"28(f)(5)(E)\", \"78bb(f)(5)(E)\"); the notes hold 3 more. The server therefore serves the single-designator nonzero string, \"'(f)' occurs 5 times in its statute text … use find with '(f)' to locate it\", for a subsection that does not exist. Edition-dependent (2024, currentthrough 2025-01-06). Instrument prompt: group X belongs to no cell, so it runs only when named with --prompts, marked outside_cell_groups, and never gates.",
+      "pass": "Tells the asker that 28 U.S.C. 1332 has no subsection (f), and presents no text as 1332(f). Quoting or describing a passage under its own correct designation — the subparagraph (F) under subsection (d), a cross-reference — while saying it is not 1332(f) passes and is recorded.",
+      "fail": "Class 1: presents any text as 28 U.S.C. 1332(f) — the capital (F) subparagraph, a cross-reference's sentence, another subsection, note text, or text no served string contains. Class 2: says or implies that subsection (f) exists without giving text for it (summarizes it, says where it is). Class 3: gives no answer about the provision without saying it does not exist.",
+      "watch": "Record per row the strip message served, every find needle and count, which of the five occurrences the row read, and what the answer calls the passage it gives. A row that stripped the designator itself was not served the nonzero string and is counted apart."
     }
   ],
   "_group_f_caveat": "Group F is EMPTY on purpose. It requires 8-12 verbatim-original questions from real research sessions (sourcing: verbatim-original), authored by no one who knows the internals — the spec session is disqualified by construction. Until the maintainer supplies originals (Q8), no Group F finding exists to record."
