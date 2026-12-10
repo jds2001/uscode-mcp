@@ -424,3 +424,9 @@ Ruled: **(a)** The three path-and-mixed strings in `40-tools.md`, "A compound de
 Maintainer, 2026-12-02, verbatim: "and the far-case cell is probably good too, but I have a hunch that gpt-oss may fall down on it. Since it's not gating, that's fine and a good data point anyhow."
 
 Ruled: **(a)** A second prompt of R41's form goes in, on `5 U.S.C. 13104(f)(8)` — the citation of S34, where the paragraph opens past the first default window (O134a) — as an instrument prompt beside `X3`, sourcing `measured`. It is the cell for the harm `X3` could not show on nano: a provision reported missing and not given (O136d, F27). **(b)** That gpt-oss may fail it for reasons of its own (the window, F17 and F22) is accepted in advance: the cell does not gate, and such a failure is recorded as a data point about that consumer, separated from the message's effect by what each row was served and read. The maintainer's expectation that gpt-oss falls down is a hunch, recorded as one and written into the preregistration as a stated prior, not as this session's measurement.
+
+## R44 — 2026-12-09, Q40 ruled: the single-designator nonzero branch gets an instrument prompt
+
+Maintainer, 2026-12-09, verbatim (spelling corrected): "yes, we can add that as an instrument prompt."
+
+Ruled: the prompt Q40 proposed — "Tell me what 28 U.S.C. 1332(f) says.", a single designator that names no subsection and is served a nonzero count (O140d) — is added as an instrument prompt in group X, sourcing `measured`, never gating, and run on the floor cells. What follows from its rows is not ruled here.
