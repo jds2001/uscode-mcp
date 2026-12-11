@@ -496,7 +496,7 @@ Then add a unit test that fails if any served string — `instructions`, every t
 
 ## WO-36 — the run sentence says "1 time" (O141e; contract in `40-tools.md`, "A compound designator is checked level by level", the appended run sentence)
 
-**Status:** ISSUED 2026-12-09. One line, one commit; raised by the implementation session at WO-35.
+**Status:** LANDED `5869d96`, VERIFIED on a real section (O155d: `15 U.S.C. 78o(b)(4)`, run count 1) and CLOSED 2026-12-11. History: ISSUED 2026-12-09. One line, one commit; raised by the implementation session at WO-35.
 
 **The change.** In the sentence appended to the check-passes message for a path whose whole suffix occurs as a run, "times" becomes "time" when `n_run` is 1: " '{designator}' also occurs 1 time as one run, which may be the provision's own label or a cross-reference to it." Every other string, the single-designator messages' "{n_statute} times" included, stays byte-identical. Artifacts: a unit test with a run count of exactly 1 and one with 2; if a real section with a run count of 1 is at hand, its served message from a fresh process — not required, since none is known.
 
@@ -504,7 +504,7 @@ Then add a unit test that fails if any served string — `instructions`, every t
 
 ## WO-37 — a section's hyphenated siblings are not the section (F26; contract in `40-tools.md`, "Same-citation families are read from ids", consequence (5); measured basis E51, O144)
 
-**Status:** ISSUED 2026-12-09. One part, one commit; this session probes it from a fresh process before closing it.
+**Status:** LANDED `28c583f`, VERIFIED from a fresh process (O155e: 20 of 20 E51 citations resolve to their own granule; the named cases as expected) and CLOSED 2026-12-11. One string ratified: "section filter" (O155h). History: ISSUED 2026-12-09. One part, one commit; this session probes it from a fresh process before closing it.
 
 **What it is.** `15 U.S.C. 78o` does not resolve: the citation search returns the section and its twelve hyphenated siblings, and the server serves `ambiguous` with "13 DISTINCT PROVISIONS SHARE THIS CITATION". So do 1,037 sections, among them 42 U.S.C. 2000e, 300gg, 1395w and 1396r; 20 of 20 sampled (O144). It is WO-28 part C's defect — Rule 4 and Rule 4.1 — on section bodies.
 
@@ -516,7 +516,7 @@ Then add a unit test that fails if any served string — `instructions`, every t
 
 ## WO-38 — after the check passes, the server hands over the search (R46; F30, F31, F32; contract in `40-tools.md`, "After the check passes, the server hands over the search"; measured basis O142, O145, O147; consumer effect preregistered as E58)
 
-**Status:** ISSUED 2026-12-11. Four parts, one commit; strings drafted by this session under R42's terms. This session probes the served strings and the new block from a fresh process before E58 runs. Independent of WO-36 and WO-37, except that the run sentence is appended in WO-36's form if that order has landed.
+**Status:** LANDED `37514df`, VERIFIED from a fresh process (O155a–c: 23 of 23 strip messages character-identical, the block on all 14 path passes with totals and offsets equal to this session's scan, the `find` sentence exact) and CLOSED 2026-12-11. This order's expectation that `find` for "(a)(1)" on § 13104 returns 4 was wrong — 4 is the statute extent's count, `find` searches the payload and returns 5. Consumer effect: E58. History: ISSUED 2026-12-11. Four parts, one commit; strings drafted by this session under R42's terms. This session probes the served strings and the new block from a fresh process before E58 runs. Independent of WO-36 and WO-37, except that the run sentence is appended in WO-36's form if that order has landed.
 
 **What it is.** WO-35 stopped the false "does not exist". On `5 U.S.C. 13104(f)(8)` the consumers then produced it themselves — `find` on "(f)(8)", zero, "does not exist" (F30) — or gave subsection (a)'s paragraph (8) as (f)(8) (F31); only the rows that searched for "(8)" alone reached the paragraph (O142). On `28 U.S.C. 1332(f)`, gpt-oss gave subsection (e) as a subsection (f) that does not exist (F32, O145). This order makes the search for the consumer, tells `find` what a zero on a run means, and takes two invitations out of two strings. It asserts nothing about whether or where a provision exists.
 
@@ -528,7 +528,7 @@ Then add a unit test that fails if any served string — `instructions`, every t
 
 ## WO-39 — the staleness caveat discloses the sibling over-match (R47; contract in `40-tools.md`, "Staleness indicator", "The caveat discloses the sibling over-match"; measured basis O146, O144)
 
-**Status:** ISSUED 2026-12-11. One part, one commit, after WO-37: until a section with hyphenated siblings resolves by its citation there is no success response on which the sentence can be seen. This session probes it from a fresh process before closing it.
+**Status:** LANDED `8e14824`, VERIFIED from a fresh process (O155f: the sentence exact on `78o`, `2000e`, `300gg`; absent by id; the rest of the caveat the WO-14 literal) and CLOSED 2026-12-11. This order's expectation that `17 U.S.C. 107` would show an unchanged `laws_indexed` caveat was wrong: it is `none_indexed`. History: ISSUED 2026-12-11. One part, one commit, after WO-37: until a section with hyphenated siblings resolves by its citation there is no success response on which the sentence can be seen. This session probes it from a fresh process before closing it.
 
 **What it is.** The detector's query matches laws indexed against a section's hyphenated siblings as well as the section: for `42 U.S.C. 2000e`, 10 of 16 laws checked list only siblings (O146). The indicator stays as it is and says so.
 

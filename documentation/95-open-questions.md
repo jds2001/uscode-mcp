@@ -188,6 +188,8 @@ Q35 — ANSWERED 2026-10-04, ruled R39 (`96-rulings.md`, maintainer text verbati
 
 ## Implementation queue
 
+**2026-12-11, latest: WO-36, WO-37, WO-38, WO-39 LANDED, VERIFIED (O155) AND CLOSED. E58 is running on the WO-38 build. Owed by the implementation session: WO-40 (may land once E58's rows are in), WO-41. Owed by this session: E58's scoring, then the WO-40 probe, E49's after arm and E62. Earlier states follow.**
+
 **2026-12-11, latest: R51 — WO-41 ISSUED (each `find` occurrence carries `paragraph_start`; the message's second sentence redrafted; after WO-38), E62 preregistered on X6. O154: the by-id wording checked — nothing served presents the two-key call as complete; the stuck call is `granule_id`+`package_id` copied from a search result, and October's rows never passed `package_id`; no order proposed. The implementation session is landing WO-36 to WO-39 (WO-36 and WO-37 are in the log); this session makes no server call until they are in. Owed by the implementation session after that: WO-40 (after E58), WO-41. Owed by this session: probes of WO-36 to WO-39, E58, then E49's after arm and E62. Earlier states follow.**
 
 **2026-12-11, latest: E61 RUN AND CLOSED (O153): `X6` — nano 9 of 10; gpt-oss 4 of 10 with 4 inventions, so S37's "nothing to remember, nothing to invent" is falsified for that consumer. For the maintainer, two questions about this server's own text, neither decided: the by-id route's wording (O151e), and the `find` message's "read around it", which read literally starts at the match and drops what precedes it (O153e). The landing order for WO-36 to WO-40 stands; owed by this session: probes as they land, E58, E49's after arm. Earlier states follow.**
