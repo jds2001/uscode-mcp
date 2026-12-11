@@ -50,6 +50,7 @@ from .htmltext import (
     edition_year_from_package_id,
     extract_currentthrough,
     find_occurrences,
+    find_occurrences_in_extent,
     html_to_text_with_structure,
     occurrence_offsets,
     public_pdf_link,
@@ -433,10 +434,22 @@ SUBSECTION_ZERO_NOTES_SENTENCE = (
     "{citation}{designator}."
 )
 SUBSECTION_ZERO_NO_NOTES_SENTENCE = "The notes under this section contain no such label either."
+# WO-38 (4) (R46e; F32, O145): the nonzero string no longer says "to locate it" — there may be no
+# it. The paragraph-start test is put to the consumer, not made by the server (O147).
+# "time" for "times" when the count is 1. The WO-19 string ended "…use find with
+# '{designator}' to locate it within the returned payload."; on 28 U.S.C. 1332(f), 8 of 10
+# gpt-oss rows gave subsection (e) as a subsection (f) the section does not have.
 SUBSECTION_NONZERO_MESSAGE = (
     "Subsection suffix '{designator}' was stripped and the whole containing section {citation} is returned; "
-    "'{designator}' occurs {n_statute} times in its statute text. What follows is for the tool caller, not "
-    "the person asking: use find with '{designator}' to locate it within the returned payload."
+    "'{designator}' occurs {n_statute} {times} in its statute text, counting cross-references and counting "
+    "labels in either case, so the count does not show that {citation} has a subsection {designator}. What "
+    "follows is for the tool caller, not the person asking: use find with '{designator}' and look at where "
+    "each occurrence sits. A subsection opens a paragraph with its own label, in the case cited. If an "
+    "occurrence does, re-request with start_char set to its offset and read the subsection there. If none "
+    "does — each is inside a sentence, or is a label in the other case under another subsection — then "
+    "{citation} has no subsection {designator}: tell the person asking so, and say what the section does "
+    "contain. Do not give another subsection's text, or a sentence that mentions '{designator}', as "
+    "{citation}{designator}."
 )
 SUBSECTION_NOT_CHECKED_MESSAGE = (
     "Subsection suffix '{designator}' was stripped and the whole containing section {citation} is returned; "
@@ -474,15 +487,34 @@ COMPOUND_FAILS_MESSAGE = (
 )
 COMPOUND_REASON_ABSENT = "'{component}' occurs 0 times in the statute text of {citation}"
 COMPOUND_REASON_CHAIN = "no '{component}' follows '{prefix}' anywhere in the statute text of {citation}"
-COMPOUND_PASSES_MESSAGE = (
+# WO-38 (2) (R46c; F31, O142): redrafted around last_component_occurrences. Gone from both:
+# "read on from that offset for the paragraph that opens with", which F31's rows followed to
+# the nearest label — subsection (a)'s paragraph (8) given as 13104(f)(8).
+COMPOUND_PATH_PASSES_MESSAGE = (
     "Subsection suffix '{designator}' was stripped and the whole containing section {citation} is returned. "
     "Whether {citation}{designator} exists was not determined, and nothing here says it does not: the Code "
     "prints each level of a designator at the paragraph it opens, not as one run, and each part of "
     "'{designator}' occurs in the statute text ({counts}). Do not tell the person asking that it does not "
-    "exist unless you have read the section and it is not there. What follows is for the tool caller, not the "
-    "person asking: use find with '{first}' to locate the paragraph that opens with it, then read on from that "
-    "offset for the paragraph that opens with {rest}; a hit inside a sentence is a cross-reference, not the "
-    "provision."
+    "exist unless you have read the section and it is not there. What follows is for the tool caller, not the"
+    " person asking: last_component_occurrences lists where '{last}' occurs in the statute text, each with "
+    "its offset and a snippet. At most one of them is {citation}{designator} — the '{last}' that opens a "
+    "paragraph inside {prefix}. A '{last}' under any other subdivision is a different provision: do not give "
+    "it as {citation}{designator}, even when it is the only '{last}' in the window returned with this "
+    "message, which may end before {prefix} does. An occurrence inside a sentence is a cross-reference. "
+    "Re-request with start_char set to the offset of the occurrence you choose and read the provision there "
+    "before answering. If the snippets do not show which occurrence is inside {prefix}, use find with "
+    "'{first}' to see where {prefix} opens."
+)
+COMPOUND_MIXED_PASSES_MESSAGE = (
+    "Subsection suffix '{designator}' was stripped and the whole containing section {citation} is returned. "
+    "Whether {citation}{designator} exists was not determined, and nothing here says it does not: the Code "
+    "prints each level of a designator at the paragraph it opens, not as one run, and each part of "
+    "'{designator}' occurs in the statute text ({counts}). Do not tell the person asking that it does not "
+    "exist unless you have read the section and it is not there. What follows is for the tool caller, not the"
+    " person asking: use find with each part to see where it occurs. A provision opens a paragraph with its "
+    "label, inside the subdivision that contains it; a paragraph labelled the same under another subdivision "
+    "is a different provision, and an occurrence inside a sentence is a cross-reference. The window returned "
+    "with this message may end before the provisions cited do."
 )
 COMPOUND_RUN_SENTENCE = (
     " '{designator}' also occurs {n_run} {times} as one run, which may be the provision's own label or a "
@@ -496,6 +528,17 @@ COMPOUND_NOT_CHECKED_MESSAGE = (
 )
 
 _GROUP_RE = re.compile(r"\([^()]*\)")
+_GROUP_RUN_RE = re.compile(r"(?:\([^()]*\)){2,}")
+
+# WO-38 (3) (R46b; F30, O142): eight of nineteen rows ran find on the run "(f)(8)", got
+# zero and reported nonexistence themselves. Appended to the find block's message in
+# get_us_code_section only, on a zero, when the needle carries two or more adjacent
+# groups; never in get_public_law, where a law prints "section 13104(f)(8)" as a run.
+FIND_ZERO_RUN_SENTENCE = (
+    " A zero for '{run}' does not mean the provision is absent: the Code prints each level of a designator at"
+    " the paragraph it opens, not as one run. Search for '{last}' alone and choose the occurrence that opens "
+    "a paragraph inside {prefix}."
+)
 
 
 def _classify_suffix(designator: str) -> tuple[str, list[str]]:
@@ -530,14 +573,30 @@ def _first_at_or_after(text: str, spans: list[tuple[int, int]], needle: str, pos
     return None
 
 
+def _append_zero_run_sentence(find_block: dict[str, Any]) -> None:
+    """WO-38 (3): on a zero, a needle with two or more adjacent groups gets the
+    sentence; `{run}` is the needle's first maximal run of adjacent groups."""
+    if find_block["total_occurrences"] != 0:
+        return
+    run = _GROUP_RUN_RE.search(find_block["needle"])
+    if run is None:
+        return
+    groups = _GROUP_RE.findall(run.group(0))
+    find_block["message"] += FIND_ZERO_RUN_SENTENCE.format(
+        run=run.group(0), last=groups[-1], prefix="".join(groups[:-1])
+    )
+
+
 def _compound_strip_message(
     designator: str, kind: str, components: list[str], citation: str, text: str, structure: dict[str, Any]
-) -> str:
-    """The level-by-level check for a path or mixed suffix (WO-35, F25)."""
+) -> tuple[str, dict[str, Any] | None]:
+    """The level-by-level check for a path or mixed suffix (WO-35, F25). Returns the
+    message and, for a path whose check passes only, `last_component_occurrences`
+    (WO-38 (1)): the search the passing rows made, already made."""
     first = components[0]
     spans = _field_spans(structure, "statute")
     if spans is None:
-        return COMPOUND_NOT_CHECKED_MESSAGE.format(designator=designator, citation=citation, first=first)
+        return COMPOUND_NOT_CHECKED_MESSAGE.format(designator=designator, citation=citation, first=first), None
 
     def count(needle: str) -> int:
         return sum(len(occurrence_offsets(text[s:e], needle)) for s, e in spans)
@@ -558,37 +617,53 @@ def _compound_strip_message(
                 break
             pos = end
     if reason is not None:
-        return COMPOUND_FAILS_MESSAGE.format(
-            designator=designator, citation=citation, reason=reason, component=component
+        return (
+            COMPOUND_FAILS_MESSAGE.format(designator=designator, citation=citation, reason=reason, component=component),
+            None,
         )
-    message = COMPOUND_PASSES_MESSAGE.format(
+    counts_text = ", ".join(f"'{c}' {n} {'time' if n == 1 else 'times'}" for c, n in counts.items())
+    if kind == "mixed":
+        # No one last component to search for in a range or a list, and no consumer
+        # measured on one: no block (WO-38 (1)).
+        return COMPOUND_MIXED_PASSES_MESSAGE.format(designator=designator, citation=citation, counts=counts_text), None
+    last = components[-1]
+    message = COMPOUND_PATH_PASSES_MESSAGE.format(
         designator=designator,
         citation=citation,
-        counts=", ".join(f"'{c}' {n} {'time' if n == 1 else 'times'}" for c, n in counts.items()),
+        counts=counts_text,
+        last=last,
         first=first,
-        rest=", then ".join(f"'{c}'" for c in components[1:]),
+        prefix="".join(components[:-1]),
     )
-    if kind == "path":
-        n_run = count(designator)
-        if n_run:
-            # WO-36: "time" when the run count is 1, as in {counts}.
-            message += COMPOUND_RUN_SENTENCE.format(
-                designator=designator, n_run=n_run, times="time" if n_run == 1 else "times"
-            )
-    return message
+    n_run = count(designator)
+    if n_run:
+        # WO-36: "time" when the run count is 1, as in {counts}.
+        message += COMPOUND_RUN_SENTENCE.format(
+            designator=designator, n_run=n_run, times="time" if n_run == 1 else "times"
+        )
+    return message, find_occurrences_in_extent(text, last, spans, "statute")
 
 
-def _subsection_strip_message(designator: str, citation: str, text: str, structure: dict[str, Any]) -> str:
+def _subsection_strip_message(
+    designator: str, citation: str, text: str, structure: dict[str, Any]
+) -> tuple[str, dict[str, Any] | None]:
     """Choose the strip message: the level-by-level check for a path or mixed suffix
-    (WO-35); otherwise the three counted messages (WO-19, R30)."""
+    (WO-35); otherwise the three counted messages (WO-19, R30). The second element is
+    `last_component_occurrences`, present only beside a path's check-passes message."""
     kind, components = _classify_suffix(designator)
     if kind in ("path", "mixed"):
         return _compound_strip_message(designator, kind, components, citation, text, structure)
+    return _single_strip_message(designator, citation, text, structure), None
+
+
+def _single_strip_message(designator: str, citation: str, text: str, structure: dict[str, Any]) -> str:
     n_statute = _count_in_field(text, designator, structure, "statute")
     if n_statute is None:
         return SUBSECTION_NOT_CHECKED_MESSAGE.format(designator=designator, citation=citation)
     if n_statute > 0:
-        return SUBSECTION_NONZERO_MESSAGE.format(designator=designator, citation=citation, n_statute=n_statute)
+        return SUBSECTION_NONZERO_MESSAGE.format(
+            designator=designator, citation=citation, n_statute=n_statute, times="time" if n_statute == 1 else "times"
+        )
     n_notes = _count_in_field(text, designator, structure, "notes") or 0
     if n_notes:
         notes_sentence = SUBSECTION_ZERO_NOTES_SENTENCE.format(
@@ -1343,7 +1418,11 @@ _USCODE_PACKAGE_ID_RE = re.compile(r"^USCODE-\d{4}-title(?P<title>\d+[a-z]?)\Z")
 
 
 def _normalization_block(
-    parsed: USCCitation, *, citation_basis: str = "resolved", subsection_message: str | None = None
+    parsed: USCCitation,
+    *,
+    citation_basis: str = "resolved",
+    subsection_message: str | None = None,
+    last_component_occurrences: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The normalization disclosure. On a success the subsection-strip message is one
     of the three counted messages (WO-19), computed once the text and structure are in
@@ -1366,6 +1445,8 @@ def _normalization_block(
         notes.append(NOTE_STRIP_MESSAGE.format(citation=parsed.normalized))
     if notes:
         normalization["messages"] = notes
+    if last_component_occurrences is not None:
+        normalization["last_component_occurrences"] = last_component_occurrences
     return normalization
 
 
@@ -1421,12 +1502,14 @@ async def _fetch_and_deliver(
         # WO-19: the strip message is chosen by counting the designator inside the
         # statute and notes extents of the section actually returned. The derived
         # structure is used even on a reading call, where the served block is omitted.
+        strip_message, last_component_occurrences = _subsection_strip_message(
+            parsed.stripped_subsection, parsed.normalized, text, structure
+        )
         head["normalization"] = _normalization_block(
             parsed,
             citation_basis=head["normalization"]["citation_basis"],
-            subsection_message=_subsection_strip_message(
-                parsed.stripped_subsection, parsed.normalized, text, structure
-            ),
+            subsection_message=strip_message,
+            last_component_occurrences=last_component_occurrences,
         )
     past_end = _past_end_failure(start_char, len(text))
     if past_end is not None:
@@ -1460,6 +1543,7 @@ async def _fetch_and_deliver(
     }
     if find is not None:
         out["find"] = find_occurrences(text, find)
+        _append_zero_run_sentence(out["find"])
     return out
 
 

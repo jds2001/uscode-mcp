@@ -543,6 +543,42 @@ FIND_FOUND_MESSAGE = (
 )
 
 
+def _occurrence(text: str, offset: int, needle_len: int, context: int) -> dict[str, Any]:
+    """One `{start_char, snippet}` entry: `find`'s snippet rule, context taken from the
+    whole payload around the match and marked with an ellipsis where it is cut."""
+    lo = max(0, offset - context)
+    hi = min(len(text), offset + needle_len + context)
+    snippet = re.sub(r"\s+", " ", text[lo:hi]).strip()
+    return {"start_char": offset, "snippet": ("…" if lo > 0 else "") + snippet + ("…" if hi < len(text) else "")}
+
+
+def find_occurrences_in_extent(
+    text: str,
+    needle: str,
+    spans: list[tuple[int, int]],
+    extent: str,
+    max_occurrences: int = FIND_MAX_OCCURRENCES,
+    context: int = FIND_SNIPPET_CONTEXT,
+) -> dict[str, Any]:
+    """The block `find` would return for `needle`, searched only inside the given
+    extents of the payload (WO-38 `last_component_occurrences`): `find`'s matching,
+    cap and snippet rule, offsets in the payload's own coordinates, and no message."""
+    pattern = re.compile(re.escape(needle), re.IGNORECASE)
+    matches = [m.start() for start, end in spans for m in pattern.finditer(text, start, end)]
+    shown = matches[:max_occurrences]
+    return {
+        "needle": needle,
+        "case_sensitive": False,
+        "match_kind": "literal substring, non-overlapping",
+        "searched_extent": extent,
+        "searched_chars": sum(end - start for start, end in spans),
+        "total_occurrences": len(matches),
+        "occurrences_shown": len(shown),
+        "capped": len(shown) < len(matches),
+        "occurrences": [_occurrence(text, offset, len(needle), context) for offset in shown],
+    }
+
+
 def find_occurrences(
     text: str,
     needle: str,
@@ -558,17 +594,7 @@ def find_occurrences(
     """
     matches = occurrence_offsets(text, needle)
     shown = matches[:max_occurrences]
-    occurrences = []
-    for offset in shown:
-        lo = max(0, offset - context)
-        hi = min(len(text), offset + len(needle) + context)
-        snippet = re.sub(r"\s+", " ", text[lo:hi]).strip()
-        occurrences.append(
-            {
-                "start_char": offset,
-                "snippet": ("…" if lo > 0 else "") + snippet + ("…" if hi < len(text) else ""),
-            }
-        )
+    occurrences = [_occurrence(text, offset, len(needle), context) for offset in shown]
     capped = len(shown) < len(matches)
     if not matches:
         message = (

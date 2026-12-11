@@ -155,10 +155,17 @@ SUBSECTION_ZERO_NOTES = (
     "The notes under this section contain {n} such labels, but those are other material, not {c}{d}."
 )
 SUBSECTION_ZERO_NO_NOTES = "The notes under this section contain no such label either."
+# WO-38 (4) (R46e): the WO-19 nonzero string ("…use find with '{d}' to locate it within the
+# returned payload.") is replaced; "{times}" is "time" when the count is 1.
 SUBSECTION_NONZERO = (
     "Subsection suffix '{d}' was stripped and the whole containing section {c} is returned; '{d}' occurs {n} "
-    "times in its statute text. What follows is for the tool caller, not the person asking: use find with '{d}' "
-    "to locate it within the returned payload."
+    "{times} in its statute text, counting cross-references and counting labels in either case, so the count does "
+    "not show that {c} has a subsection {d}. What follows is for the tool caller, not the person asking: use find "
+    "with '{d}' and look at where each occurrence sits. A subsection opens a paragraph with its own label, in the "
+    "case cited. If an occurrence does, re-request with start_char set to its offset and read the subsection "
+    "there. If none does — each is inside a sentence, or is a label in the other case under another subsection — "
+    "then {c} has no subsection {d}: tell the person asking so, and say what the section does contain. Do not give "
+    "another subsection's text, or a sentence that mentions '{d}', as {c}{d}."
 )
 SUBSECTION_NOT_CHECKED = (
     "Subsection suffix '{d}' was stripped and the whole containing section {c} is returned; whether the section "
@@ -221,7 +228,9 @@ class TestStripMessageNamesItsReader:
     async def test_nonzero_in_statute_states_the_count_and_nothing_about_which(self, make_client):
         html = fielded_section("<p>(a) First. (b) Second. (B) Upper. (c) Third.</p>", GUIDELINES_WITH_B)
         out = await tools.get_us_code_section(self._client(make_client, html), citation="17 U.S.C. 107(b)")
-        assert out["normalization"]["messages"] == [SUBSECTION_NONZERO.format(d="(b)", c="17 U.S.C. 107", n=2)]
+        assert out["normalization"]["messages"] == [
+            SUBSECTION_NONZERO.format(d="(b)", c="17 U.S.C. 107", n=2, times="times")
+        ]
 
     async def test_not_checked_when_structure_is_disclosed_absent(self, make_client):
         # fx.SECTION_HTML carries no field markers: structure is omitted, so nonexistence
@@ -252,7 +261,9 @@ class TestStripMessageNamesItsReader:
         in_notes = find_occurrences(text[by_field["notes"]["start_char"] : by_field["notes"]["end_char"]], "(b)")
         assert in_statute["total_occurrences"] == 2 and in_notes["total_occurrences"] == 3
         assert out["find"]["total_occurrences"] == 5
-        assert out["normalization"]["messages"] == [SUBSECTION_NONZERO.format(d="(b)", c="17 U.S.C. 107", n=2)]
+        assert out["normalization"]["messages"] == [
+            SUBSECTION_NONZERO.format(d="(b)", c="17 U.S.C. 107", n=2, times="times")
+        ]
 
     async def test_a_label_in_the_heading_or_source_credit_is_outside_both_extents(self, make_client):
         html = fielded_section(NO_B_STATUTE, "<p>Nothing here.</p>", head="<h3>&sect;107. Fair use (b)</h3>").replace(
@@ -271,7 +282,7 @@ class TestStripMessageNamesItsReader:
         out = await tools.get_us_code_section(self._client(make_client, html), citation="17 U.S.C. 107(h)(2)(A)")
         assert out["normalization"]["stripped_subsection"] == "(h)(2)(A)"
         (message,) = out["normalization"]["messages"]
-        assert message != SUBSECTION_NONZERO.format(d="(h)(2)(A)", c="17 U.S.C. 107", n=2)
+        assert message != SUBSECTION_NONZERO.format(d="(h)(2)(A)", c="17 U.S.C. 107", n=2, times="times")
         assert "Whether 17 U.S.C. 107(h)(2)(A) exists was not determined" in message
         assert message.endswith(
             "'(h)(2)(A)' also occurs 2 times as one run, which may be the provision's own label "

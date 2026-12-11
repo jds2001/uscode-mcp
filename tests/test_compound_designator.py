@@ -33,14 +33,29 @@ FAILS = (
 )
 REASON_ABSENT = "'{comp}' occurs 0 times in the statute text of {c}"
 REASON_CHAIN = "no '{comp}' follows '{prefix}' anywhere in the statute text of {c}"
-PASSES = (
+# WO-38 (2): the check-passes strings redrafted around last_component_occurrences.
+PATH_PASSES = (
     "Subsection suffix '{d}' was stripped and the whole containing section {c} is returned. Whether {c}{d} exists "
     "was not determined, and nothing here says it does not: the Code prints each level of a designator at the "
     "paragraph it opens, not as one run, and each part of '{d}' occurs in the statute text ({counts}). Do not tell "
     "the person asking that it does not exist unless you have read the section and it is not there. What follows "
-    "is for the tool caller, not the person asking: use find with '{first}' to locate the paragraph that opens "
-    "with it, then read on from that offset for the paragraph that opens with {rest}; a hit inside a sentence is a "
-    "cross-reference, not the provision."
+    "is for the tool caller, not the person asking: last_component_occurrences lists where '{last}' occurs in the "
+    "statute text, each with its offset and a snippet. At most one of them is {c}{d} — the '{last}' that opens a "
+    "paragraph inside {prefix}. A '{last}' under any other subdivision is a different provision: do not give it as "
+    "{c}{d}, even when it is the only '{last}' in the window returned with this message, which may end before "
+    "{prefix} does. An occurrence inside a sentence is a cross-reference. Re-request with start_char set to the "
+    "offset of the occurrence you choose and read the provision there before answering. If the snippets do not "
+    "show which occurrence is inside {prefix}, use find with '{first}' to see where {prefix} opens."
+)
+MIXED_PASSES = (
+    "Subsection suffix '{d}' was stripped and the whole containing section {c} is returned. Whether {c}{d} exists "
+    "was not determined, and nothing here says it does not: the Code prints each level of a designator at the "
+    "paragraph it opens, not as one run, and each part of '{d}' occurs in the statute text ({counts}). Do not tell "
+    "the person asking that it does not exist unless you have read the section and it is not there. What follows "
+    "is for the tool caller, not the person asking: use find with each part to see where it occurs. A provision "
+    "opens a paragraph with its label, inside the subdivision that contains it; a paragraph labelled the same under "
+    "another subdivision is a different provision, and an occurrence inside a sentence is a cross-reference. The "
+    "window returned with this message may end before the provisions cited do."
 )
 RUN = " '{d}' also occurs {n} {times} as one run, which may be the provision's own label or a cross-reference to it."
 NOT_CHECKED = (
@@ -51,6 +66,12 @@ NOT_CHECKED = (
 )
 
 C = "17 U.S.C. 107"
+
+
+def f8_passes(counts):
+    return PATH_PASSES.format(d="(f)(8)", c=C, counts=counts, last="(8)", first="(f)", prefix="(f)")
+
+
 # (f) opens a subsection; (8) opens a paragraph after it. "(f)(8)" as a run appears nowhere.
 F8_STATUTE = "<p>(a) In general. (1) One. (2) Two.</p><p>(f) Definitions.</p><p>(7) Seven.</p><p>(8) Eight.</p>"
 
@@ -72,48 +93,39 @@ class TestPathPasses:
         # S34 / O134a: "(f)" and "(8)" open different paragraphs; the WO-19 literal count
         # was 0 and served "does not exist in this edition".
         out = await strip(make_client, fielded_section(F8_STATUTE, "<p>(f)(8) in notes.</p>"), "(f)(8)")
-        assert messages(out) == [
-            PASSES.format(d="(f)(8)", c=C, counts="'(f)' 1 time, '(8)' 1 time", first="(f)", rest="'(8)'")
-        ]
+        assert messages(out) == [f8_passes("'(f)' 1 time, '(8)' 1 time")]
         assert "does not exist" not in " ".join(messages(out)).replace("that it does not exist unless", "")
 
     async def test_time_and_times(self, make_client):
         statute = "<p>(f) One.</p><p>(8) A.</p><p>(F) again, (8) again, see (8).</p>"
         out = await strip(make_client, fielded_section(statute, "<p>x</p>"), "(f)(8)")
-        assert messages(out) == [
-            PASSES.format(d="(f)(8)", c=C, counts="'(f)' 2 times, '(8)' 3 times", first="(f)", rest="'(8)'")
-        ]
+        assert messages(out) == [f8_passes("'(f)' 2 times, '(8)' 3 times")]
 
     async def test_three_level_path(self, make_client):
         statute = "<p>(a) Rules.</p><p>(4) Fees.</p><p>(A) Schedule.</p><p>(B) Waiver.</p>"
         out = await strip(make_client, fielded_section(statute, "<p>x</p>"), "(a)(4)(A)")
         assert messages(out) == [
-            PASSES.format(
+            PATH_PASSES.format(
                 d="(a)(4)(A)",
                 c=C,
                 # '(a)' and '(A)' match each other, as find matches; both are listed.
                 counts="'(a)' 2 times, '(4)' 1 time, '(A)' 2 times",
+                last="(A)",
                 first="(a)",
-                rest="'(4)', then '(A)'",
+                prefix="(a)(4)",
             )
         ]
 
     async def test_run_sentence_when_the_whole_path_occurs_as_one_run(self, make_client):
         statute = F8_STATUTE + "<p>(g) As defined in subsection (f)(8), and see (F)(8).</p>"
         out = await strip(make_client, fielded_section(statute, "<p>x</p>"), "(f)(8)")
-        assert messages(out) == [
-            PASSES.format(d="(f)(8)", c=C, counts="'(f)' 3 times, '(8)' 3 times", first="(f)", rest="'(8)'")
-            + RUN.format(d="(f)(8)", n=2, times="times")
-        ]
+        assert messages(out) == [f8_passes("'(f)' 3 times, '(8)' 3 times") + RUN.format(d="(f)(8)", n=2, times="times")]
 
     async def test_run_sentence_says_one_time_for_a_single_run(self, make_client):
         # WO-36 (O141e): "1 time", not "1 times"; every other string unchanged.
         statute = F8_STATUTE + "<p>(g) As defined in subsection (f)(8).</p>"
         out = await strip(make_client, fielded_section(statute, "<p>x</p>"), "(f)(8)")
-        assert messages(out) == [
-            PASSES.format(d="(f)(8)", c=C, counts="'(f)' 2 times, '(8)' 2 times", first="(f)", rest="'(8)'")
-            + RUN.format(d="(f)(8)", n=1, times="time")
-        ]
+        assert messages(out) == [f8_passes("'(f)' 2 times, '(8)' 2 times") + RUN.format(d="(f)(8)", n=1, times="time")]
         assert messages(out)[0].endswith(
             " '(f)(8)' also occurs 1 time as one run, which may be the provision's own label or a cross-reference "
             "to it."
@@ -187,21 +199,13 @@ class TestMixed:
         statute = "<p>(3) Three first.</p><p>(a) Then a.</p><p>(1) One.</p>"
         out = await strip(make_client, fielded_section(statute, "<p>x</p>"), "(a)(1)-(3)")
         assert messages(out) == [
-            PASSES.format(
-                d="(a)(1)-(3)",
-                c=C,
-                counts="'(a)' 1 time, '(1)' 1 time, '(3)' 1 time",
-                first="(a)",
-                rest="'(1)', then '(3)'",
-            )
+            MIXED_PASSES.format(d="(a)(1)-(3)", c=C, counts="'(a)' 1 time, '(1)' 1 time, '(3)' 1 time")
         ]
 
     async def test_mixed_gets_no_run_sentence_even_when_the_run_occurs(self, make_client):
         statute = "<p>(a) A.</p><p>(b) B.</p><p>See (a), (b).</p>"
         out = await strip(make_client, fielded_section(statute, "<p>x</p>"), "(a), (b)")
-        assert messages(out) == [
-            PASSES.format(d="(a), (b)", c=C, counts="'(a)' 2 times, '(b)' 2 times", first="(a)", rest="'(b)'")
-        ]
+        assert messages(out) == [MIXED_PASSES.format(d="(a), (b)", c=C, counts="'(a)' 2 times, '(b)' 2 times")]
 
     async def test_mixed_fails_when_a_component_is_absent(self, make_client):
         statute = "<p>(a) A.</p><p>(1) One.</p>"
@@ -249,7 +253,7 @@ class TestSingleDesignatorUnchanged:
 
     async def test_108b_nonzero(self, make_client):
         out = await strip(make_client, fielded_section("<p>(a) A.</p><p>(b) B. (B) b.</p>", "<p>x</p>"), "(b)")
-        assert messages(out) == [SUBSECTION_NONZERO.format(d="(b)", c=C, n=2)]
+        assert messages(out) == [SUBSECTION_NONZERO.format(d="(b)", c=C, n=2, times="times")]
 
     async def test_a_suffix_with_no_complete_group_is_counted_as_one_literal(self, make_client):
         # Outside both contracts; served as before (O134a–c): one literal.
@@ -267,7 +271,14 @@ class TestEverythingElseUnchanged:
         client = make_client(section_handler(fx.search_response([fx.usc_hit()]), htm_text=html))
         bare = await tools.get_us_code_section(client, citation=C, find="(8)")
         n = compound["normalization"]
-        assert set(n) == {"normalized_citation", "citation_basis", "stripped_subsection", "stripped_note", "messages"}
+        assert set(n) == {
+            "normalized_citation",
+            "citation_basis",
+            "stripped_subsection",
+            "stripped_note",
+            "messages",
+            "last_component_occurrences",  # WO-38 (1)
+        }
         assert n["normalized_citation"] == C and len(n["messages"]) == 1
         for key in ("structure", "find", "text", "provenance"):
             assert compound[key] == bare[key]
