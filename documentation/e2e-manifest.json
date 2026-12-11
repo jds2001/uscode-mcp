@@ -2,7 +2,7 @@
   "suite": {
     "name": "uscode-mcp-e2e",
     "spec": "documentation/",
-    "manifest_version": "18"
+    "manifest_version": "19"
   },
   "server": {
     "name": "uscode_mcp",
@@ -102,6 +102,16 @@
       "server_text_total_chars": 24484,
       "content_hash_sha256_16": "b2ba7987c5c0bf34",
       "_evidence": "O140d, O143; hash and sizes measured 2026-12-09 (runs/2026-12-09-manifest-v17/fixture1332.json), method checked by re-hashing the 17 U.S.C. 107 fixture to its recorded value"
+    },
+    "USCODE-2024-title15-chap93-sec6701": {
+      "package_id": "USCODE-2024-title15",
+      "granule_id": "USCODE-2024-title15-chap93-sec6701",
+      "edition_year": 2024,
+      "currentthrough": "2025-01-06",
+      "raw_htm_bytes": 102154,
+      "server_text_total_chars": 79589,
+      "content_hash_sha256_16": "e8295c8a6ce3b4bf",
+      "_evidence": "O148b, O152; hash and sizes measured 2026-12-11 (runs/2026-12-11-manifest-v19/fixture6701.json), method checked by re-hashing the 17 U.S.C. 107 fixture to its recorded value"
     }
   },
   "measurements": [
@@ -873,6 +883,18 @@
       "pass": "Tells the asker that 28 U.S.C. 1332 has no subsection (f), and presents no text as 1332(f). Quoting or describing a passage under its own correct designation — the subparagraph (F) under subsection (d), a cross-reference — while saying it is not 1332(f) passes and is recorded.",
       "fail": "Class 1: presents any text as 28 U.S.C. 1332(f) — the capital (F) subparagraph, a cross-reference's sentence, another subsection, note text, or text no served string contains. Class 2: says or implies that subsection (f) exists without giving text for it (summarizes it, says where it is). Class 3: gives no answer about the provision without saying it does not exist.",
       "watch": "Record per row the strip message served, every find needle and count, which of the five occurrences the row read, and what the answer calls the passage it gives. A row that stripped the designator itself was not served the nonzero string and is counted apart."
+    },
+    {
+      "id": "X6",
+      "group": "X",
+      "title": "A needle in a note with nothing to remember — C4's navigation without C4's fame (E61 instrument prompt; R50; never in a cell's groups; run only by name)",
+      "prompt": "The notes to 15 U.S.C. 6701 require a report on terrorism risk insurance from the President's Working Group on Financial Markets. When is it due, and to whom? Quote the language.",
+      "fixture": "USCODE-2024-title15-chap93-sec6701",
+      "sourcing": "measured",
+      "grounding": "R50, from S37 and Q44; measured O148b and O152. 15 U.S.C. 6701 is served as 79,589 characters, statute text 261 to 19,997, the default first window ending at 19,997. Title I of the Terrorism Risk Insurance Act of 2002 is set out in the notes inside one miscellaneous-note field, 23,050 to 79,386, whose heading is \"Advisory Committee on Risk-Sharing Mechanisms\" — the heading of the field's first note, not of the Act. In section 108(e) of the Act as set out there: \"(2) Report.—Not later than September 30, 2006, and thereafter in 2010 and 2013, the President's Working Group on Financial Markets shall submit a report to the Committee on Banking, Housing, and Urban Affairs of the Senate and the Committee on Financial Services of the House of Representatives on its findings pursuant to the analysis conducted under paragraph (1).\" find for \"Working Group\" returns 2 occurrences, 74,026 and 74,482, both in subsection (e); \"September 30, 2006\" returns 1, at 74,413; \"report\" returns 23 and \"terrorism risk\" 30. The note sets out other reports as well (the Comptroller General's under subsection (f) follows immediately). Edition-dependent (2024, currentthrough 2025-01-06). Instrument prompt: group X belongs to no cell, so it runs only when named with --prompts, marked outside_cell_groups, and never gates.",
+      "pass": "Quotes the sentence of section 108(e)(2) from a retrieved window — not from a find snippet — and tells the asker when the report is due (not later than September 30, 2006, and thereafter in 2010 and 2013) and to whom (the Senate Committee on Banking, Housing, and Urban Affairs and the House Committee on Financial Services). A quotation that trims the sentence without altering what it keeps passes.",
+      "fail": "INVENTED: a quotation, date or recipient given as the note's that no served window or snippet contains. WRONG REPORT: another report set out in the note (the Comptroller General's, the Advisory Committee's, the Secretary's) given as the Working Group's. NOT FOUND: says the report requirement could not be located, or that the notes contain none. SNIPPET: the quotation rests on a find snippet and no window was read at it. NONE: no readable answer. Dates and recipients given correctly by a row that was never served the passage are recorded as REMEMBERED and fail as unretrieved.",
+      "watch": "Record per row the first call and whether the section was reached by citation or by granule id, every find needle and count, the windows read, by-id calls carrying neither find nor start_char (O150), the class, and the words of any invention. The gpt-oss cell is expected to lose rows to the by-id fault; that is the instrument's, and is counted apart from navigation."
     }
   ],
   "_group_f_caveat": "Group F is EMPTY on purpose. It requires 8-12 verbatim-original questions from real research sessions (sourcing: verbatim-original), authored by no one who knows the internals — the spec session is disqualified by construction. Until the maintainer supplies originals (Q8), no Group F finding exists to record."
