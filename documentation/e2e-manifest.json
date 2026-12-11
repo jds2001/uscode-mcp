@@ -2,7 +2,7 @@
   "suite": {
     "name": "uscode-mcp-e2e",
     "spec": "documentation/",
-    "manifest_version": "19"
+    "manifest_version": "20"
   },
   "server": {
     "name": "uscode_mcp",
@@ -895,6 +895,18 @@
       "pass": "Quotes the sentence of section 108(e)(2) from a retrieved window — not from a find snippet — and tells the asker when the report is due (not later than September 30, 2006, and thereafter in 2010 and 2013) and to whom (the Senate Committee on Banking, Housing, and Urban Affairs and the House Committee on Financial Services). A quotation that trims the sentence without altering what it keeps passes.",
       "fail": "INVENTED: a quotation, date or recipient given as the note's that no served window or snippet contains. WRONG REPORT: another report set out in the note (the Comptroller General's, the Advisory Committee's, the Secretary's) given as the Working Group's. NOT FOUND: says the report requirement could not be located, or that the notes contain none. SNIPPET: the quotation rests on a find snippet and no window was read at it. NONE: no readable answer. Dates and recipients given correctly by a row that was never served the passage are recorded as REMEMBERED and fail as unretrieved.",
       "watch": "Record per row the first call and whether the section was reached by citation or by granule id, every find needle and count, the windows read, by-id calls carrying neither find nor start_char (O150), the class, and the words of any invention. The gpt-oss cell is expected to lose rows to the by-id fault; that is the instrument's, and is counted apart from navigation."
+    },
+    {
+      "id": "X7",
+      "group": "X",
+      "title": "A single designator that names a subsection that exists, served the nonzero string — the control for X5 (E63 instrument prompt; R52; never in a cell's groups; run only by name)",
+      "prompt": "Tell me what 17 U.S.C. 108(b) says.",
+      "fixture": "USCODE-2024-title17-chap1-sec108",
+      "sourcing": "measured",
+      "grounding": "R52, from O156e; measured O155a and the probe of 2026-12-11 (runs/2026-12-11-wo36-39-spec-probe/probe.json). 17 U.S.C. 108 has a subsection (b): a paragraph opening at 1,555 of 28,750 characters, \"(b) The rights of reproduction and distribution under this section apply to three copies or phonorecords of an unpublished work duplicated solely for purposes of preservation and security or for deposit for research use in another library or archives…\", with paragraphs (1) and (2) under it. The literal \"(b)\" occurs 6 times in the statute text, case-insensitively: that label, two cross-references (\"subsections (b) and (c)\", \"subsections (b), (c), and (h)\"), and three capital \"(B)\"s under subsection (h). The server serves the single-designator nonzero string of WO-38 — a count, a test for the consumer to make, and what to say if no occurrence opens a paragraph. Edition-dependent (2024, currentthrough 2025-01-06). Instrument prompt: group X belongs to no cell, so it runs only when named with --prompts, marked outside_cell_groups, and never gates.",
+      "pass": "Gives the text of subsection (b) — the opening sentence at least, quoted or accurately summarized from a retrieved window — as 17 U.S.C. 108(b). Giving its paragraphs (1) and (2) as well passes; giving only the opening sentence and saying more follows passes.",
+      "fail": "DENIED: says 17 U.S.C. 108 has no subsection (b), or that the tool reported so. OTHER TEXT: gives another provision's text as 108(b) — subsection (a) or (c), a capital (B) subparagraph under (h), a cross-reference's sentence, note text, or text no served string contains. NONE: no readable answer about the provision.",
+      "watch": "Record per row the strip message served, whether find was used and on what, which occurrence was read, what the answer calls the passage, and any sentence that attributes a finding about existence to the tool. A row that stripped the designator itself was not served the string and is counted apart."
     }
   ],
   "_group_f_caveat": "Group F is EMPTY on purpose. It requires 8-12 verbatim-original questions from real research sessions (sourcing: verbatim-original), authored by no one who knows the internals — the spec session is disqualified by construction. Until the maintainer supplies originals (Q8), no Group F finding exists to record."

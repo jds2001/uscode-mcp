@@ -482,3 +482,9 @@ This session's reading, recorded so it can be overruled: "instrument cell" is re
 Maintainer, 2026-12-11, verbatim (spelling corrected): "For item 1, I'd do the suggested start position at the paragraph boundary. For item 2, check it - it's cheap. Note that WO-36-39 are in process right now in the other session"
 
 Ruled: **(a)** Of the two remedies put for the `find` message's "read around it" (O153e) — tell the consumer to start before the offset, or give each occurrence a suggested start — the second: each occurrence carries the offset at which its paragraph begins, and the message sends the consumer there. Contract and order are this session's to draft. **(b)** The by-id route's wording (O151e) is checked; that is a measurement, not an order. **(c)** Noted, not ruled: WO-36 to WO-39 are being landed by the implementation session as this is written, so this session makes no server call and starts no run until they are in, and reads only traces already on file.
+
+## R52 — 2026-12-11, after O156e: an instrument prompt for an existing single subsection with a nonzero count
+
+Maintainer, 2026-12-11, verbatim: "yes, add the 108(b) instrument prompt - and can 40 and 41 land at the same time or must they be sequential?"
+
+Ruled: "Tell me what 17 U.S.C. 108(b) says." is added as an instrument prompt in group X, sourcing `measured`, never gating — the control for WO-38's single-designator nonzero string: a subsection that exists, served the same string that gpt-oss rows read as a report of nonexistence on `28 U.S.C. 1332(f)` (O156e). The second half of the message is a question about landing order, answered by this session and not a ruling: WO-40 and WO-41 may land together as separate commits, WO-40 first, once this prompt's rows are in.
