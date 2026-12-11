@@ -2,7 +2,7 @@
   "suite": {
     "name": "uscode-mcp-e2e",
     "spec": "documentation/",
-    "manifest_version": "17"
+    "manifest_version": "18"
   },
   "server": {
     "name": "uscode_mcp",
@@ -293,6 +293,35 @@
       ],
       "budget_usd": 1.0,
       "notes": "Candidate minimum supported model (R27, 2026-09-26; E28): a small first-party reasoning model under the same scaffold, crowded, full surface, third lineage beside gpt-oss and DeepSeek. Pin read from the endpoint listing 2026-09-26 (runs/2026-09-26-manifest-v9/gpt-5.4-nano-endpoints.json): tag `openai`, first party so quantization `unknown` is allowed (SUITE-AUTHORING), status 0, uptime 100, tools and reasoning declared, max_tokens declared (the Azure tags declare max_completion_tokens instead), context 400,000, $0.10/$0.625 per M; chosen over `openai/flex` (a lower-priority tier) and the Azure tags. Knobs: reasoning.effort low and max_tokens 8192 like the other floors, and NO temperature — no endpoint for this model accepts it, and require_parameters would refuse the request. Sampling is therefore the endpoint's default; whether repeats are draws or near-replays is read from the distinct-answer counts on the first run, not assumed. Gating: false at version 9; flips to true, scoped by failure class exactly as loop-floor-deepseek's, after two complete runs pass on the class-1 clauses (the Q21 rule that gated DeepSeek). Never pooled with the gpt-oss or DeepSeek cells. Version 10 (R31, 2026-09-26): gating is true. The two-run condition was met in substance — four complete runs (O90, O91, O95, O96) with class-1 failures only on A5 at the pre-WO-17 message and on one A2 row, and after WO-19 A2 at 2 class-1 rows in 198 draws (O100) — and the cell gates on substantive correctness (a false or unsupported statement about the law) and on any Layer-1 check failing, under R31's reproducibility rule: a class-1 row gates only when the same prompt fails class 1 in two or more of its repeats in the run, or a targeted rerun (--prompts X --repeats 3) reproduces it; a single non-reproducing class-1 row is recorded as a finding and does not gate. Relayed recipes, field names, misdescribed excerpts and framing are measured diagnostics. The classes are fixed per clause in 60-e2e-harness.md, 'Gating by failure class'."
+    },
+    "e60-deepinfra": {
+      "driver": "loop",
+      "endpoint": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "provider": "deepinfra/bf16",
+      "scaffold": "loop-scaffold@1",
+      "knobs": {
+        "reasoning": {
+          "effort": "low"
+        },
+        "temperature": 1.0,
+        "max_tokens": 8192
+      },
+      "role": "floor",
+      "context": "crowded",
+      "crowding": {
+        "procedure": "neutral-file-triage@2",
+        "collision_review": "2026-08-31, spec session: uscode-mcp's domain is US statutory-law search and retrieval (US Code sections, public laws, legal citations); disjoint from office notes-triage content"
+      },
+      "tool_surface": "full",
+      "merge_gating": false,
+      "groups": [
+        "A",
+        "C",
+        "D"
+      ],
+      "budget_usd": 1.0,
+      "notes": "E60 trial cell (2026-12-11, maintainer-ordered, R49): loop-floor with the provider pin changed to deepinfra/bf16 and nothing else — same model, scaffold, knobs, crowding, surface and groups — to measure whether calls that carry a granule_id keep their find and start_char on another bf16 endpoint (O150, Q43). Never gates, belongs to no complete run, and its rows pool with no other cell's. DeepInfra is the endpoint R22 left for contentless finals (O78); such rows are instrument, counted and set aside."
     }
   },
   "checks": [
