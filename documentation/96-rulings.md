@@ -468,3 +468,11 @@ Maintainer, 2026-12-11, verbatim: "yes, run the DeepInfra trial on C4 - we can s
 Ruled: a trial cell — `loop-floor` with the provider pin changed to `deepinfra/bf16` and nothing else — is added and run on C4, to see whether by-id calls keep their `find` and `start_char` there (O150). It never gates and belongs to no complete run. Whether `loop-floor`'s pin changes again is not ruled here.
 
 With the ruling the maintainer relayed a Claude Desktop session's commentary on an E49 row (S37, kept at `runs/2026-12-11-s37-desktop-commentary/S37.md`; a claim, not a measurement) and asked: "I'm wondering we keep C4, and find some other needle in a haystack that is *not* famous to test navigation?" That is a question, not yet a ruling; it is taken up as Q44.
+
+## R50 — 2026-12-11, Q44 ruled: C4 stays; a second needle, not famous, goes in as an instrument prompt
+
+Maintainer, 2026-12-11, verbatim (spelling corrected): "yeah, I think it overreached on the harness - the harness does mechanical checks (which that I *guess* is, but requires semantic knowledge of what to find), but let's add it in as you stated as an instrument cell - it's old enough and non-current that hopefully a model wouldn't have memory of it."
+
+Ruled: **(a)** C4 is kept as it is. **(b)** The prompt this session proposed is added as worded — "The notes to 15 U.S.C. 6701 require a report on terrorism risk insurance from the President's Working Group on Financial Markets. When is it due, and to whom? Quote the language." — as an instrument prompt in group X, sourcing `measured`, never gating, run only by name. It is C4's navigation with nothing to remember: the needle is a reporting duty in a note 74,000 characters into the section. **(c)** S37's suggestion that a quote-provenance check belongs in the harness is declined: the harness makes mechanical checks, and this one needs knowledge of what to look for; it stays with the scorer.
+
+This session's reading, recorded so it can be overruled: "instrument cell" is read as instrument prompt — a prompt in group X run on existing cells — since that is what was proposed; no cell is added. That a model has no memory of the sentence is the maintainer's hope and this session's guess; it is not measured, and one way to measure it is recorded with the experiment.
