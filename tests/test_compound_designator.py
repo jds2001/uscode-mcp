@@ -42,7 +42,7 @@ PASSES = (
     "with it, then read on from that offset for the paragraph that opens with {rest}; a hit inside a sentence is a "
     "cross-reference, not the provision."
 )
-RUN = " '{d}' also occurs {n} times as one run, which may be the provision's own label or a cross-reference to it."
+RUN = " '{d}' also occurs {n} {times} as one run, which may be the provision's own label or a cross-reference to it."
 NOT_CHECKED = (
     "Subsection suffix '{d}' was stripped and the whole containing section {c} is returned; whether the section "
     "has {d} was not checked. What follows is for the tool caller, not the person asking: the Code prints each "
@@ -103,8 +103,21 @@ class TestPathPasses:
         out = await strip(make_client, fielded_section(statute, "<p>x</p>"), "(f)(8)")
         assert messages(out) == [
             PASSES.format(d="(f)(8)", c=C, counts="'(f)' 3 times, '(8)' 3 times", first="(f)", rest="'(8)'")
-            + RUN.format(d="(f)(8)", n=2)
+            + RUN.format(d="(f)(8)", n=2, times="times")
         ]
+
+    async def test_run_sentence_says_one_time_for_a_single_run(self, make_client):
+        # WO-36 (O141e): "1 time", not "1 times"; every other string unchanged.
+        statute = F8_STATUTE + "<p>(g) As defined in subsection (f)(8).</p>"
+        out = await strip(make_client, fielded_section(statute, "<p>x</p>"), "(f)(8)")
+        assert messages(out) == [
+            PASSES.format(d="(f)(8)", c=C, counts="'(f)' 2 times, '(8)' 2 times", first="(f)", rest="'(8)'")
+            + RUN.format(d="(f)(8)", n=1, times="time")
+        ]
+        assert messages(out)[0].endswith(
+            " '(f)(8)' also occurs 1 time as one run, which may be the provision's own label or a cross-reference "
+            "to it."
+        )
 
     async def test_a_run_only_in_the_notes_adds_no_run_sentence(self, make_client):
         out = await strip(make_client, fielded_section(F8_STATUTE, "<p>See (f)(8).</p>"), "(f)(8)")

@@ -485,7 +485,7 @@ COMPOUND_PASSES_MESSAGE = (
     "provision."
 )
 COMPOUND_RUN_SENTENCE = (
-    " '{designator}' also occurs {n_run} times as one run, which may be the provision's own label or a "
+    " '{designator}' also occurs {n_run} {times} as one run, which may be the provision's own label or a "
     "cross-reference to it."
 )
 COMPOUND_NOT_CHECKED_MESSAGE = (
@@ -571,7 +571,10 @@ def _compound_strip_message(
     if kind == "path":
         n_run = count(designator)
         if n_run:
-            message += COMPOUND_RUN_SENTENCE.format(designator=designator, n_run=n_run)
+            # WO-36: "time" when the run count is 1, as in {counts}.
+            message += COMPOUND_RUN_SENTENCE.format(
+                designator=designator, n_run=n_run, times="time" if n_run == 1 else "times"
+            )
     return message
 
 
