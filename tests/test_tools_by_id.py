@@ -461,7 +461,7 @@ class TestByIdFailures:
 
 class TestDisambiguationMessage:
     async def test_ambiguous_message_names_granule_id_never_by_ids(self, make_client):
-        hits = [fx.usc_hit(), fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107a")]
+        hits = [fx.usc_hit(), fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107_2")]
 
         def handler(request):
             return fx.json_response(fx.search_response(hits, count=2))

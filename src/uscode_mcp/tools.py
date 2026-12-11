@@ -952,19 +952,48 @@ def _filter_to_rule_family(results: list[dict[str, Any]], rule: str) -> list[dic
     return [r for r in results if _rule_of_id(r.get("granuleId")) == rule]
 
 
+# WO-37 (F26, O144): the same token match returns a section's hyphenated siblings —
+# `citation:"15 U.S.C. 78o"` returns `sec78o-1` … `sec78o-11` and `sec78o-4a` beside
+# `sec78o` — and 1,037 sections were served `ambiguous` among provisions whose
+# citations differ. On a section citation the candidates are the hits whose id ends in
+# `-sec{X}`, optionally followed by the second-section marker `_{N}`, case-insensitive.
+
+
+def _cited_section(parsed: USCCitation) -> str | None:
+    """The section number a section citation names: the section, or a numbered
+    appendix section's number; None for an appendix rule (WO-28 C governs it) and a
+    bare appendix citation."""
+    if parsed.appendix:
+        if (
+            _requested_rule(parsed) is None
+            and parsed.appendix_text
+            and _NUMBERED_APPENDIX_RE.match(parsed.appendix_text)
+        ):
+            return parsed.appendix_text
+        return None
+    return parsed.section
+
+
+def _filter_to_section(results: list[dict[str, Any]], section: str) -> list[dict[str, Any]]:
+    own = re.compile(r"-sec" + re.escape(section) + r"(?:_\d+)?\Z", re.IGNORECASE)
+    return [r for r in results if isinstance(r.get("granuleId"), str) and own.search(r["granuleId"])]
+
+
 def _rule_filtered_disambiguation_fields(
-    count_unfiltered: Any, page_size: int, results: list[dict[str, Any]]
+    count_unfiltered: Any, page_size: int, results: list[dict[str, Any]], filter_name: str = "rule"
 ) -> dict[str, Any]:
-    """The ambiguous fields when the rule filter ran (WO-28 C): `count` is the family
-    on the page, upstream's token-match total rides beside as `count_unfiltered`,
-    and the list is capped exactly when the page itself was incomplete."""
+    """The ambiguous fields when the rule filter (WO-28 C) or the section filter
+    (WO-37) ran: `count` is the family on the page, upstream's token-match total
+    rides beside as `count_unfiltered`, and the list is capped exactly when the page
+    itself was incomplete."""
     count = len(results)
     message = _uscode_ambiguous_message(count, results)
     capped = isinstance(count_unfiltered, int) and count_unfiltered > page_size
     if capped:
         message += (
-            f" The candidate list is capped at one search page: showing {count} of at least {count} — the rule "
-            f"filter ran over the first page only, of {count_unfiltered} hits matching the citation's tokens."
+            f" The candidate list is capped at one search page: showing {count} of at least {count} — the "
+            f"{filter_name} filter ran over the first page only, of {count_unfiltered} hits matching the citation's "
+            "tokens."
         )
     return {
         "count": count,
@@ -1120,15 +1149,29 @@ async def _resolve_granule(
     if year is not None:
         results = [r for r in page if str(r.get("dateIssued", "")).startswith(str(year))]
     requested_rule = _requested_rule(parsed)
+    cited_section = _cited_section(parsed)
+    count = data.get("count")
+    page_incomplete = isinstance(count, int) and count > len(page)
     rule_filtered = False
+    filter_name = "rule"
     if requested_rule is not None:
         before = results
         results = _filter_to_rule_family(results, requested_rule)
         # The rule-filtered fields are served when the filter changed the list or
         # the page was incomplete (the filtered figure is then a floor); otherwise
         # the envelope is the one served before this filter existed.
-        count = data.get("count")
-        rule_filtered = len(results) != len(before) or (isinstance(count, int) and count > len(page))
+        rule_filtered = len(results) != len(before) or page_incomplete
+    elif cited_section is not None and results:
+        # WO-37: the same rule for a section's own granule. A filter that keeps nothing
+        # narrows nothing: the unfiltered list is served exactly as before, never
+        # turned into a not_found.
+        # Consequence (5): `count_unfiltered` rides only when the filter changed the
+        # list; an unchanged list keeps today's envelope, capping included.
+        kept = _filter_to_section(results, cited_section)
+        if kept:
+            rule_filtered = len(kept) != len(results)
+            filter_name = "section"
+            results = kept
 
     if not results:
         if parsed.appendix:
@@ -1182,7 +1225,7 @@ async def _resolve_granule(
         if year is not None:
             fields = _year_filtered_disambiguation_fields(data.get("count"), len(page), year, results)
         elif rule_filtered:
-            fields = _rule_filtered_disambiguation_fields(data.get("count"), len(page), results)
+            fields = _rule_filtered_disambiguation_fields(data.get("count"), len(page), results, filter_name)
         else:
             fields = _disambiguation_fields(
                 data.get("count"), results, _uscode_ambiguous_message(data.get("count"), results)

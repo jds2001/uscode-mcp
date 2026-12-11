@@ -594,7 +594,7 @@ class TestAmbiguousMessageNamesItsReader:
         # No year to differ by → "all equal" → collision; the outcome is served, never raised.
         hits = [
             fx.usc_hit(date_issued=""),
-            fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107a", date_issued="n/a"),
+            fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107_2", date_issued="n/a"),
         ]
         del hits[0]["dateIssued"]
         client = make_client(section_handler(fx.search_response(hits, count=2)))
@@ -603,14 +603,14 @@ class TestAmbiguousMessageNamesItsReader:
         assert out["message"] == COLLISION_MESSAGE.format(n=2)
 
     async def test_one_dated_and_one_undated_candidate_reads_as_editions_on_the_dated_year(self, make_client):
-        hits = [fx.usc_hit(), fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107a", date_issued=None)]
+        hits = [fx.usc_hit(), fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107_2", date_issued=None)]
         client = make_client(section_handler(fx.search_response(hits, count=2)))
         out = await tools.get_us_code_section(client, citation="17 U.S.C. 107")
         assert out["outcome"] == "ambiguous"
         assert out["message"] == EDITIONS_MESSAGE.format(n=2, year=2025)
 
     async def test_a_non_integer_count_is_echoed_and_never_capped(self, make_client):
-        hits = [fx.usc_hit(), fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107a")]
+        hits = [fx.usc_hit(), fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107_2")]
         client = make_client(section_handler(fx.search_response(hits, count="2")))
         out = await tools.get_us_code_section(client, citation="17 U.S.C. 107")
         assert out["outcome"] == "ambiguous"
@@ -664,14 +664,14 @@ class TestGetSectionNonSuccessOutcomes:
         assert "search_us_code" in out["message"]
 
     async def test_multiple_hits_is_disambiguation_not_a_guess(self, make_client):
-        hits = [fx.usc_hit(), fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107a")]
+        hits = [fx.usc_hit(), fx.usc_hit(granule_id="USCODE-2024-title17-chap1-sec107_2")]
         client = make_client(section_handler(fx.search_response(hits)))
         out = await tools.get_us_code_section(client, citation="17 U.S.C. 107")
         assert out["outcome"] == "ambiguous"
         assert len(out["candidates"]) == 2
         assert {c["granule_id"] for c in out["candidates"]} == {
             "USCODE-2024-title17-chap1-sec107",
-            "USCODE-2024-title17-chap1-sec107a",
+            "USCODE-2024-title17-chap1-sec107_2",
         }
 
     async def test_capped_disambiguation_states_shown_of_total(self, make_client):
