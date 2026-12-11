@@ -78,6 +78,30 @@ CAVEAT_LAWS_INDEXED = (
     "package ids or field names, which the person cannot use."
 )
 
+# WO-39 (R47; O146, O144): the index does not tell a section from its hyphenated
+# siblings — 10 of 16 laws checked for 42 U.S.C. 2000e list only siblings. Inserted,
+# character for character, after "…(law, section) pairs." and before " What follows",
+# only in `laws_indexed` and only when this lookup's citation search returned such a
+# sibling. Every other character of the caveat is WO-14's.
+SIBLING_OVERMATCH_SENTENCE = (
+    " It may also over-count: the index does not tell {citation} from the sections numbered '{section}-' and a "
+    "suffix, the lookup of this section returned {n} of those beside it, and a law listed here may mention one "
+    "of them and never this section."
+)
+_SIBLING_INSERT_AFTER = "the index misses about one in seven listed (law, section) pairs."
+
+
+def caveat_with_siblings(caveat: str, citation: str, section: str, n_siblings: int, at_least: bool) -> str:
+    """The `laws_indexed` caveat with the sibling sentence inserted (WO-39)."""
+    sentence = SIBLING_OVERMATCH_SENTENCE.format(
+        citation=citation, section=section, n=f"at least {n_siblings}" if at_least else str(n_siblings)
+    )
+    head, sep, tail = caveat.partition(_SIBLING_INSERT_AFTER)
+    if not sep:
+        raise ValueError("the laws_indexed caveat lacks the sentence the sibling disclosure follows")
+    return head + sep + sentence + tail
+
+
 CAVEAT_NONE_INDEXED = (
     "THIS IS NOT A CURRENCY CHECK. No public law published after this edition's currentthrough date is "
     "indexed against this section in GovInfo's uscodecitation field — but absence of a match is not "

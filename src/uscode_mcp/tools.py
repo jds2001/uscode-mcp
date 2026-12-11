@@ -722,6 +722,9 @@ class _Detector:
         self.query: str | None = None
         self.since: str | None = None
         self.currentthrough: str | None = None
+        # WO-39: set by the citation path from its own search page; the by-id path
+        # runs no citation search (R16) and never learns of siblings.
+        self.siblings: _Siblings | None = None
 
     @property
     def _citation(self) -> str | None:
@@ -875,6 +878,10 @@ class _Detector:
                     currentthrough=self.currentthrough,
                     checked_citation=citation,
                 )
+                if out.get("status") == superseded.STATUS_LAWS_INDEXED and self.siblings is not None:
+                    out["caveat"] = superseded.caveat_with_siblings(
+                        out["caveat"], citation, self.siblings.section, self.siblings.n, self.siblings.at_least
+                    )
                 if outcome.elapsed_ms is not None:
                     out["detector_ms"] = round(outcome.elapsed_ms)
             out["issued"] = self._issued
@@ -977,6 +984,25 @@ def _cited_section(parsed: USCCitation) -> str | None:
 def _filter_to_section(results: list[dict[str, Any]], section: str) -> list[dict[str, Any]]:
     own = re.compile(r"-sec" + re.escape(section) + r"(?:_\d+)?\Z", re.IGNORECASE)
     return [r for r in results if isinstance(r.get("granuleId"), str) and own.search(r["granuleId"])]
+
+
+@dataclass(frozen=True)
+class _Siblings:
+    """Hyphenated siblings the citation search returned beside the section (WO-39):
+    granules whose id's last segment is `sec{X}-` and a suffix, counted on the page;
+    `at_least` when upstream's count exceeds the page."""
+
+    section: str
+    n: int
+    at_least: bool
+
+
+def _hyphen_siblings_on_page(page: list[dict[str, Any]], section: str, count: Any) -> _Siblings | None:
+    sibling = re.compile(r"-sec" + re.escape(section) + r"-.+\Z", re.IGNORECASE)
+    n = sum(1 for r in page if isinstance(r.get("granuleId"), str) and sibling.search(r["granuleId"]))
+    if not n:
+        return None
+    return _Siblings(section=section, n=n, at_least=isinstance(count, int) and count > len(page))
 
 
 def _rule_filtered_disambiguation_fields(
@@ -1127,12 +1153,13 @@ async def _resolve_granule(
     parsed: USCCitation,
     year: int | None,
     normalization: dict[str, Any],
-) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None, dict[str, Any] | None]:
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None, dict[str, Any] | None, _Siblings | None]:
     """Resolve a parsed citation to exactly one granule with a txtLink.
 
-    Returns ``(hit, download, txt_link, None)`` on success, or ``(None, None, None,
-    outcome)`` for every early outcome: upstream failure, not_found,
-    appendix_redirect, ambiguous, or a hit without a txtLink."""
+    Returns ``(hit, download, txt_link, None, siblings)`` on success, or ``(None,
+    None, None, outcome, None)`` for every early outcome: upstream failure,
+    not_found, appendix_redirect, ambiguous, or a hit without a txtLink. ``siblings``
+    is the hyphenated siblings the search returned beside the section (WO-39)."""
     query = _citation_query(parsed)
     body = {
         "query": query,
@@ -1142,7 +1169,7 @@ async def _resolve_granule(
     }
     data, failure, search_resp = await _search(client, body)
     if failure is not None:
-        return None, None, None, failure
+        return None, None, None, failure, None
     assert data is not None and search_resp is not None
     page = data["results"] or []
     results = page
@@ -1152,6 +1179,7 @@ async def _resolve_granule(
     cited_section = _cited_section(parsed)
     count = data.get("count")
     page_incomplete = isinstance(count, int) and count > len(page)
+    siblings = _hyphen_siblings_on_page(page, cited_section, count) if cited_section is not None else None
     rule_filtered = False
     filter_name = "rule"
     if requested_rule is not None:
@@ -1194,6 +1222,7 @@ async def _resolve_granule(
                     "suggested_tool": "search_us_code",
                     "suggested_query": f"collection:USCODE usctitlenum:{parsed.title}{terms}",
                 },
+                None,
             )
         if parsed.stripped_subsection:
             normalization = _normalization_block(
@@ -1220,6 +1249,7 @@ async def _resolve_granule(
                     + ". The exact upstream query is echoed above; retry with search_us_code for full-text discovery."
                 ),
             },
+            None,
         )
     if len(results) > 1:
         if year is not None:
@@ -1241,6 +1271,7 @@ async def _resolve_granule(
                 "year": year,
                 **fields,
             },
+            None,
         )
 
     hit = results[0]
@@ -1254,6 +1285,7 @@ async def _resolve_granule(
                 search_resp,
                 detail=f"search result expected 'download' to be an object, got {type(raw_download).__name__}",
             ),
+            None,
         )
     download = raw_download or {}
     txt_link = download.get("txtLink")
@@ -1266,6 +1298,7 @@ async def _resolve_granule(
                 search_resp,
                 detail=f"search result expected 'download.txtLink' to be a string, got {type(txt_link).__name__}",
             ),
+            None,
         )
     if not txt_link:
         return (
@@ -1281,9 +1314,14 @@ async def _resolve_granule(
                 ),
                 "result": _result_pointer(hit),
             },
+            None,
         )
 
-    return hit, download, txt_link, None
+    # "Beside the section": a lookup that resolved to a granule other than the
+    # section's own (a single sibling, served unfiltered) discloses nothing.
+    if siblings is not None and not _filter_to_section([hit], siblings.section):
+        siblings = None
+    return hit, download, txt_link, None, siblings
 
 
 # The accepted granule id grammar (40-tools.md "By-id behavior", WO-15 B, widened by
@@ -1663,10 +1701,11 @@ async def get_us_code_section(
     detector = _Detector(client, parsed, year)
     try:
         detector.start_early()
-        hit, download, txt_link, early = await _resolve_granule(client, parsed, year, normalization)
+        hit, download, txt_link, early, siblings = await _resolve_granule(client, parsed, year, normalization)
         if early is not None:
             return early
         assert hit is not None and download is not None and txt_link is not None
+        detector.siblings = siblings
         head = {"citation": parsed.normalized, "normalization": normalization}
         return await _fetch_and_deliver(
             client,
