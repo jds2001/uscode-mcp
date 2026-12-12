@@ -22,6 +22,13 @@ from uscode_mcp.htmltext import (
     window_text,
 )
 
+# WO-41 (R51a): the find message's second sentence, spelled out here.
+WO41_SECOND_SENTENCE = (
+    " To read an occurrence in context, re-request with start_char set to its paragraph_start, which is where the "
+    "paragraph containing it begins; a window that starts at the occurrence's own start_char begins at the match and "
+    "leaves out whatever comes before it in the same sentence."
+)
+
 
 class TestCurrentthrough:
     def test_parses_embedded_comment(self):
@@ -640,7 +647,7 @@ class TestWhatFindSays:
 
     WO32_TEXT = (
         "2 occurrence(s) of 'beta' in the full 27-char payload. Offsets share the coordinate system of "
-        "total_chars/start_char — re-request with start_char set to one of them to read around it."
+        "total_chars/start_char." + WO41_SECOND_SENTENCE
     )
     SNIPPET_SENTENCES = (
         " Each snippet is limited context around a match, cut mid-word at both ends, for choosing where to read; "
@@ -652,9 +659,11 @@ class TestWhatFindSays:
     def test_the_message_is_the_contract_text_character_for_character(self):
         assert htmltext.FIND_FOUND_MESSAGE == (
             "{total} occurrence(s) of {needle!r} in the full {total_chars}-char payload. Offsets share the "
-            "coordinate system of total_chars/start_char — re-request with start_char set to one of them to read "
-            "around it. Each snippet is limited context around a match, cut mid-word at both ends, for choosing "
-            "where to read; it is not the text. Do not quote a snippet, and do not reconstruct or infer what "
+            "coordinate system of total_chars/start_char. To read an occurrence in context, re-request with "
+            "start_char set to its paragraph_start, which is where the paragraph containing it begins; a window that "
+            "starts at the occurrence's own start_char begins at the match and leaves out whatever comes before it in "
+            "the same sentence. Each snippet is limited context around a match, cut mid-word at both ends, for "
+            "choosing where to read; it is not the text. Do not quote a snippet, and do not reconstruct or infer what "
             "surrounds it without retrieving it. When find identifies the requested material, treat that as "
             '"found where to read", not "finished reading".'
         )
@@ -667,16 +676,22 @@ class TestWhatFindSays:
         assert '"found where to read", not "finished reading".' in r["message"]
         assert "“" not in r["message"] and "”" not in r["message"]
 
-    def test_the_first_two_sentences_are_the_wo32_text_unchanged(self):
+    def test_the_first_sentence_is_the_wo32_text_and_the_second_is_wo41s(self):
         r = find_occurrences("alpha beta gamma beta delta", "beta")
         assert r["message"].startswith(self.WO32_TEXT + " Each snippet")
+        assert r["message"].startswith(
+            "2 occurrence(s) of 'beta' in the full 27-char payload. Offsets share the coordinate system of "
+            "total_chars/start_char. To read"
+        )
+        assert "read around it" not in r["message"]
 
     def test_a_capped_find_appends_the_cap_sentence_after_the_new_text(self):
         r = find_occurrences("ab" * 100, "a", max_occurrences=5)
         assert r["capped"] is True and r["occurrences_shown"] == 5
         assert r["message"] == (
             "100 occurrence(s) of 'a' in the full 200-char payload. Offsets share the coordinate system of "
-            "total_chars/start_char — re-request with start_char set to one of them to read around it."
+            "total_chars/start_char."
+            + WO41_SECOND_SENTENCE
             + self.SNIPPET_SENTENCES
             + " The occurrence list is capped: showing 5 of 100."
         )
@@ -704,7 +719,8 @@ class TestWhatFindSays:
             "occurrences",
             "message",
         ]
-        assert r["occurrences"] == [{"start_char": 25, "snippet": "…efore the NEEDLE and after…"}]
+        # Single newlines are line wraps, not paragraph breaks: the paragraph opens at 0.
+        assert r["occurrences"] == [{"start_char": 25, "paragraph_start": 0, "snippet": "…efore the NEEDLE and after…"}]
         assert r["searched_chars"] == len(text) and r["match_kind"] == "literal substring, non-overlapping"
 
     def test_the_default_snippet_context_is_the_r39b_shape(self):

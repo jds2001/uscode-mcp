@@ -534,22 +534,46 @@ def occurrence_offsets(text: str, needle: str) -> list[int]:
 # follow say what a snippet is — at E45, 8 of 99 gpt-oss rows quoted a find snippet as
 # the operative language, 6 altering it where the mid-word cut joined one subsection's
 # tail to the next one's opening. The capped sentence is appended after, as before.
+# WO-41 (R51a; O153e): the second sentence sends the reader to the occurrence's
+# paragraph_start — a window at the match's own offset began mid-sentence, after the
+# dates a row needed.
 FIND_FOUND_MESSAGE = (
     "{total} occurrence(s) of {needle!r} in the full {total_chars}-char payload. Offsets share the coordinate "
-    "system of total_chars/start_char — re-request with start_char set to one of them to read around it. Each "
+    "system of total_chars/start_char. To read an occurrence in context, re-request with start_char set to its "
+    "paragraph_start, which is where the paragraph containing it begins; a window that starts at the occurrence's "
+    "own start_char begins at the match and leaves out whatever comes before it in the same sentence. Each "
     "snippet is limited context around a match, cut mid-word at both ends, for choosing where to read; it is not "
     "the text. Do not quote a snippet, and do not reconstruct or infer what surrounds it without retrieving it. "
     'When find identifies the requested material, treat that as "found where to read", not "finished reading".'
 )
 
 
+def paragraph_start(text: str, offset: int) -> int:
+    """The offset of the first character of the paragraph containing `offset`: the
+    character after the last paragraph break (two or more consecutive newlines, the
+    window contract's break) wholly before it, or 0 when none precedes it. Never
+    greater than `offset`."""
+    i = text.rfind("\n\n", 0, offset)
+    if i == -1:
+        return 0
+    j = i + 2
+    while j < offset and text[j] == "\n":
+        j += 1
+    return j
+
+
 def _occurrence(text: str, offset: int, needle_len: int, context: int) -> dict[str, Any]:
-    """One `{start_char, snippet}` entry: `find`'s snippet rule, context taken from the
-    whole payload around the match and marked with an ellipsis where it is cut."""
+    """One `{start_char, paragraph_start, snippet}` entry: `find`'s snippet rule, context
+    taken from the whole payload around the match and marked with an ellipsis where it is
+    cut; `paragraph_start` per WO-41 (R51a)."""
     lo = max(0, offset - context)
     hi = min(len(text), offset + needle_len + context)
     snippet = re.sub(r"\s+", " ", text[lo:hi]).strip()
-    return {"start_char": offset, "snippet": ("…" if lo > 0 else "") + snippet + ("…" if hi < len(text) else "")}
+    return {
+        "start_char": offset,
+        "paragraph_start": paragraph_start(text, offset),
+        "snippet": ("…" if lo > 0 else "") + snippet + ("…" if hi < len(text) else ""),
+    }
 
 
 def find_occurrences_in_extent(

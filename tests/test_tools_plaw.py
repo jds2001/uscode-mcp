@@ -8,6 +8,13 @@ import pytest
 
 from uscode_mcp import tools
 
+# WO-41 (R51a): the find message's second sentence, spelled out here.
+WO41_SECOND_SENTENCE = (
+    " To read an occurrence in context, re-request with start_char set to its paragraph_start, which is where the "
+    "paragraph containing it begins; a window that starts at the occurrence's own start_char begins at the match and "
+    "leaves out whatever comes before it in the same sentence."
+)
+
 
 def plaw_handler(search_payload=None, summary=None, htm=fx.PLAW_HTML, uslm=fx.PLAW_USLM, seen=None):
     search_payload = search_payload if search_payload is not None else fx.search_response([fx.plaw_hit()])
@@ -454,8 +461,7 @@ class TestWhatFindSays:
         assert out["find"]["capped"] is False
         assert out["find"]["message"] == (
             f"1 occurrence(s) of 'NDAA fixture' in the full {total}-char payload. Offsets share the coordinate "
-            "system of total_chars/start_char — re-request with start_char set to one of them to read around it."
-            + FIND_SNIPPET_SENTENCES
+            "system of total_chars/start_char." + WO41_SECOND_SENTENCE + FIND_SNIPPET_SENTENCES
         )
 
     async def test_the_locating_call_serves_the_same_find_block(self, make_client):
@@ -474,7 +480,8 @@ class TestWhatFindSays:
         assert found["total_occurrences"] == 60 and found["occurrences_shown"] == 50 and found["capped"] is True
         assert found["message"] == (
             f"60 occurrence(s) of 'needle' in the full {total}-char payload. Offsets share the coordinate system "
-            "of total_chars/start_char — re-request with start_char set to one of them to read around it."
+            "of total_chars/start_char."
+            + WO41_SECOND_SENTENCE
             + FIND_SNIPPET_SENTENCES
             + " The occurrence list is capped: showing 50 of 60."
         )
