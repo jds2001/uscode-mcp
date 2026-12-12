@@ -564,7 +564,7 @@ Then add a unit test that fails if any served string — `instructions`, every t
 
 ## WO-42 — the single-designator nonzero string says nothing was determined (contract in `40-tools.md`, "After the check passes, the server hands over the search", part (4a); measured basis E63, O157, O156e; consumer effect preregistered as E64)
 
-**Status:** ISSUED 2026-12-11. One string, one commit. Drafted by this session under R42's terms as the consequence E63's preregistration named. This session probes it from a fresh process before E64 runs. It touches no string WO-40 or WO-41 touches; for a clean E64 it lands before them, and if it lands with them E64 says so.
+**Status:** LANDED `5c9a203`, VERIFIED from a fresh process (O158a) and CLOSED 2026-12-12. Consumer effect measured, E64 (O158b–d): false denials of `108(b)` on gpt-oss 3 of 10 to 0 of 10; X5 held. History: ISSUED 2026-12-11. One string, one commit. Drafted by this session under R42's terms as the consequence E63's preregistration named. This session probes it from a fresh process before E64 runs. It touches no string WO-40 or WO-41 touches; for a clean E64 it lands before them, and if it lands with them E64 says so.
 
 **What it is.** WO-38's single-designator nonzero string ends its instructions with "if none does … then {citation} has no subsection {designator}: tell the person asking so". Asked for `17 U.S.C. 108(b)`, which exists, 3 of 10 gpt-oss rows told the asker it does not, on the string alone (O157). The redraft opens with "was not determined", permits the denial only after every occurrence has been looked at, and says the tool did not check.
 
