@@ -842,6 +842,12 @@ class TestGetSectionAppendix:
         assert out["query"] == 'collection:USCODE citation:"50 U.S.C. App. 1"'
         assert out["suggested_tool"] == "search_us_code"
         assert "usctitlenum:50" in out["suggested_query"]
+        # WO-40 (R48): the message no longer names the eliminated title 50 Appendix as its example.
+        assert out["message"] == (
+            "The appendix citation resolved to zero granules — real for appendix material that no longer exists in "
+            "the current edition. Appendix granules are full-text indexed, so retry with search_us_code and the "
+            "suggested query."
+        )
 
     async def test_zero_hit_non_appendix_is_still_not_found(self, make_client):
         client = make_client(section_handler(fx.search_response([], count=0)))

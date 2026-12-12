@@ -108,7 +108,7 @@ class TestGetPublicLaw:
         assert out["outcome"] == "invalid_argument"
         assert out["detail"] == (
             f"could not parse {citation!r} as a public-law citation "
-            "(expected e.g. 'Pub. L. 118-31' or 'PLAW-118publ31')"
+            "(expected e.g. 'Pub. L. 117-58' or 'PLAW-117publ58')"
         )
 
     async def test_package_id_with_congress_and_number_is_rejected(self, make_client):

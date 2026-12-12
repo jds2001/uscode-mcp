@@ -148,5 +148,5 @@ class TestPublicLaw:
         with pytest.raises(CitationParseError) as err:
             parse_public_law(raw)
         assert str(err.value) == (
-            f"could not parse {raw!r} as a public-law citation (expected e.g. 'Pub. L. 118-31' or 'PLAW-118publ31')"
+            f"could not parse {raw!r} as a public-law citation (expected e.g. 'Pub. L. 117-58' or 'PLAW-117publ58')"
         )

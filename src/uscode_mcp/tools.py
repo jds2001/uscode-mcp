@@ -907,7 +907,7 @@ class _Detector:
             out = superseded.not_checked(
                 "no_measured_citation_form",
                 "appendix rules and bare appendix citations have no measured uscodecitation form: "
-                "0 hits for '28 U.S.C. App.' and '28 U.S.C. App. Rule 9'; only numbered appendix sections "
+                "0 hits for '18 U.S.C. App.' and '18 U.S.C. App. Rule 6'; only numbered appendix sections "
                 "have one, so the detector was not run.",
                 **common,
             )
@@ -1293,7 +1293,7 @@ async def _resolve_granule(
                     "year": year,
                     "message": (
                         "The appendix citation resolved to zero granules — real for appendix material that no "
-                        "longer exists in the current edition (e.g. the eliminated title 50 Appendix). "
+                        "longer exists in the current edition. "
                         "Appendix granules are full-text indexed, so retry with search_us_code and the "
                         "suggested query."
                     ),

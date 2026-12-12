@@ -106,7 +106,7 @@ async def test_get_public_law_description_says_numbered_path_is_the_public_serie
     server = create_server()
     flat = " ".join({t.name: t for t in await server.list_tools()}["get_public_law"].description.split())
     assert "PUBLIC-law series only" in flat
-    assert "Private Law 118-1" in flat
+    assert "Private Law 117-1" in flat
     assert "out-of-scope outcome" in flat
 
 
@@ -117,8 +117,8 @@ async def test_search_descriptions_carry_the_packageid_recipe():
     by_name = {t.name: t for t in await server.list_tools()}
     usc = " ".join(by_name["search_us_code"].description.split())
     plaw = " ".join(by_name["search_public_laws"].description.split())
-    assert "packageid:USCODE-2024-title17" in usc
-    assert "packageid:PLAW-118publ31" in plaw
+    assert "packageid:USCODE-2024-title35" in usc
+    assert "packageid:PLAW-117publ58" in plaw
     assert "`find`" in usc and "`find`" in plaw
     assert "not where" in usc and "not where" in plaw
 
@@ -153,7 +153,7 @@ async def test_search_us_code_description_says_historical_is_an_argument():
 RESULT_ORDER_SENTENCE = (
     "Results are relevance-ordered. Unquoted terms are all required, so start with the asker's own topical "
     "words, unquoted; double quotes match an exact phrase; `title:` searches section headings "
-    "(e.g. `title:collateral usctitlenum:12`)."
+    "(e.g. `title:infringement usctitlenum:35`)."
 )
 
 
@@ -163,7 +163,7 @@ async def test_search_us_code_description_says_how_to_query_in_place():
     server = create_server()
     flat = " ".join({t.name: t for t in await server.list_tools()}["search_us_code"].description.split())
     assert (
-        'Fielded search is available (e.g. `citation:"17 U.S.C. 107"`, `usctitlenum:28`, `shorttitle:...`). '
+        'Fielded search is available (e.g. `citation:"35 U.S.C. 102"`, `usctitlenum:35`, `shorttitle:...`). '
         f"{RESULT_ORDER_SENTENCE} The `historical` ARGUMENT (not a query term) includes superseded annual editions."
     ) in flat
     assert flat.count(RESULT_ORDER_SENTENCE) == 1
@@ -189,7 +189,7 @@ async def test_get_us_code_section_description_teaches_that_notes_carry_law():
     server = create_server()
     flat = " ".join({t.name: t for t in await server.list_tools()}["get_us_code_section"].description.split())
     assert (
-        'statutory notes included (note citations like "42 U.S.C. 2210 note" resolve to the containing section, '
+        'statutory notes included (note citations like "50 U.S.C. 1541 note" resolve to the containing section, '
         "whose payload contains the notes). Notes are not only editorial — statutory notes are enacted law placed "
         "under the section; a question about a section's notes is about all of them, so list them with structure "
         "before answering from one. Pass `citation`"
@@ -349,23 +349,23 @@ async def test_section_description_teaches_passing_the_subsection_immediately_af
 PINNED_PARAMETER_DESCRIPTIONS = {
     "get_us_code_section": {
         "citation": (
-            'A US Code citation as the asker gave it — "17 U.S.C. 107", "17 USC 107", "17 U.S.C. § 107(b)", "42 '
-            'U.S.C. 2210 note". A subsection suffix is stripped and reported; "note" resolves to the containing '
+            'A US Code citation as the asker gave it — "35 U.S.C. 102", "35 USC 102", "35 U.S.C. § 102(b)", "50 '
+            'U.S.C. 1541 note". A subsection suffix is stripped and reported; "note" resolves to the containing '
             "section. Pass this, or title with section."
         ),
-        "title": 'US Code title number as a string ("17"), paired with section — an alternative to citation.',
-        "section": 'Section number within the title ("107", "2210"), paired with title — an alternative to citation.',
+        "title": 'US Code title number as a string ("35"), paired with section — an alternative to citation.',
+        "section": 'Section number within the title ("102", "1541"), paired with title — an alternative to citation.',
         "year": (
             "Annual edition year to read instead of the latest (2023). Ignored with granule_id, which names its own "
             "edition."
         ),
         "granule_id": (
             "A granule id exactly as a search result or an ambiguous candidate list gives it "
-            '("USCODE-2024-title28-app-federalru-rule9"), to read one provision when a citation matches several. Pass'
+            '("USCODE-2024-title18-app-federalru-rule6"), to read one provision when a citation matches several. Pass'
             " the same citation alongside so the staleness check still runs."
         ),
         "package_id": (
-            'The package the granule belongs to ("USCODE-2024-title28"). Optional with granule_id, from which it is '
+            'The package the granule belongs to ("USCODE-2024-title18"). Optional with granule_id, from which it is '
             "otherwise derived."
         ),
         "max_chars": (
@@ -387,8 +387,8 @@ PINNED_PARAMETER_DESCRIPTIONS = {
     "search_us_code": {
         "query": (
             "govinfo query syntax over the USCODE collection: the asker's topical words unquoted (all required); \"an "
-            'exact phrase" in double quotes; fields such as citation:"17 U.S.C. 107", usctitlenum:28, '
-            "title:collateral, packageid:USCODE-2024-title17. collection:USCODE is added when absent; any other "
+            'exact phrase" in double quotes; fields such as citation:"35 U.S.C. 102", usctitlenum:35, '
+            "title:infringement, packageid:USCODE-2024-title35. collection:USCODE is added when absent; any other "
             "collection is refused."
         ),
         "historical": (
@@ -402,13 +402,13 @@ PINNED_PARAMETER_DESCRIPTIONS = {
     },
     "get_public_law": {
         "citation": (
-            'A public-law citation string — "Pub. L. 118-31", "Public Law 118-31", "P.L. 118-31". A private-law '
-            'citation ("Private Law 118-1") is answered as out of scope, not as a failed lookup. Pass this, or '
+            'A public-law citation string — "Pub. L. 117-58", "Public Law 117-58", "P.L. 117-58". A private-law '
+            'citation ("Private Law 117-1") is answered as out of scope, not as a failed lookup. Pass this, or '
             "congress with law_number."
         ),
-        "congress": "Congress number (118), paired with law_number. Names the PUBLIC-law series only.",
+        "congress": "Congress number (117), paired with law_number. Names the PUBLIC-law series only.",
         "law_number": (
-            "Law number within the congress (31), paired with congress. Public laws only — not a private-law number."
+            "Law number within the congress (58), paired with congress. Public laws only — not a private-law number."
         ),
         "format": (
             '"text" (the default) or "uslm" for USLM XML, which packages offer for the 113th Congress (2013) and '
@@ -432,9 +432,9 @@ PINNED_PARAMETER_DESCRIPTIONS = {
     },
     "search_public_laws": {
         "query": (
-            'govinfo query syntax over the PLAW collection: uscodecitation:"42 U.S.C. 2210" for the laws that mention'
-            " a section (recall is incomplete — absence is never evidence), congress:118 docnumber:31, "
-            "publishdate:range(YYYY-MM-DD,), packageid:PLAW-118publ31 <terms> to test one law for terms. "
+            'govinfo query syntax over the PLAW collection: uscodecitation:"35 U.S.C. 102" for the laws that mention'
+            " a section (recall is incomplete — absence is never evidence), congress:117 docnumber:58, "
+            "publishdate:range(YYYY-MM-DD,), packageid:PLAW-117publ58 <terms> to test one law for terms. "
             "collection:PLAW is accepted; any other collection is refused."
         ),
         "page_size": "Results per page; default 20.",
@@ -555,13 +555,63 @@ async def test_description_is_the_only_key_the_schemas_gained():
             assert set(prop) == set(before["properties"][name]) | {"description"}, (tool, name)
 
 
-async def test_schema_descriptions_leave_prose_descriptions_and_instructions_byte_identical():
+# WO-40 (R48): the served examples, in reverse — each WO-40 text back to the one it replaced.
+# Undoing exactly these on the served prose descriptions must give back the WO-33 bytes, so
+# the descriptions differ from WO-33 by the contract's table, the heading example and the
+# one deletion, and by nothing else.
+WO40_REVERSED = [
+    (
+        'one 42K\nnote headed "Report on Responsible Redeployment of United States Armed Forces From Iraq"\n'
+        "holds whole public laws, the 2001 Authorization for Use of Military Force among them.\nJudge",
+        'one 38K\n"Findings" note holds an entire Act. Judge',
+    ),
+    ("appendix citation falls back to", "appendix citation (e.g. the eliminated title 50 Appendix) falls back to"),
+    ('"35 U.S.C. § 102(b)"', '"17 U.S.C. § 107(b)"'),
+    ('uscodecitation:"35 U.S.C. 102"', 'uscodecitation:"42 U.S.C. 2210"'),
+    ("35 U.S.C. 102", "17 U.S.C. 107"),
+    ("35 USC 102", "17 USC 107"),
+    ("50 U.S.C. 1541 note", "42 U.S.C. 2210 note"),
+    ("18 U.S.C. App. Rule 6", "28 U.S.C. App. Rule 9"),
+    ("18 U.S.C. App.", "28 U.S.C. App."),
+    ("title:infringement usctitlenum:35", "title:collateral usctitlenum:12"),
+    ("usctitlenum:35", "usctitlenum:28"),
+    ("packageid:USCODE-2024-title35", "packageid:USCODE-2024-title17"),
+    ("Pub. L. 117-58", "Pub. L. 118-31"),
+    ("Public Law 117-58", "Public Law 118-31"),
+    ("P.L. 117-58", "P.L. 118-31"),
+    ("congress:117 docnumber:58", "congress:118 docnumber:31"),
+    ("PLAW-117publ58", "PLAW-118publ31"),
+    ("Private Law 117-1", "Private Law 118-1"),
+    ("Public Law 117-1", "Public Law 118-1"),
+]
+
+
+def _undo_wo40(text):
+    for new, old in WO40_REVERSED:
+        text = text.replace(new, old)
+    return text
+
+
+async def test_prose_descriptions_differ_from_wo33_by_the_wo40_table_only_and_instructions_not_at_all():
     from uscode_mcp.server import SERVER_INSTRUCTIONS
 
     by_name = {t.name: t for t in await create_server().list_tools()}
     for tool, digest in DESCRIPTION_SHA256_THROUGH_WO33.items():
-        assert hashlib.sha256(by_name[tool].description.encode()).hexdigest() == digest, tool
+        served = by_name[tool].description
+        assert hashlib.sha256(served.encode()).hexdigest() != digest, tool  # every description carried an example
+        assert hashlib.sha256(_undo_wo40(served).encode()).hexdigest() == digest, tool
     assert hashlib.sha256(SERVER_INSTRUCTIONS.encode()).hexdigest() == INSTRUCTIONS_SHA256_THROUGH_WO33
+
+
+async def test_get_us_code_section_description_carries_the_wo40_heading_example_and_no_eliminated_appendix():
+    flat = " ".join({t.name: t for t in await create_server().list_tools()}["get_us_code_section"].description.split())
+    assert (
+        'a field can run far past what its label suggests — one 42K note headed "Report on Responsible Redeployment '
+        'of United States Armed Forces From Iraq" holds whole public laws, the 2001 Authorization for Use of '
+        "Military Force among them. Judge a field"
+    ) in flat
+    assert "Findings" not in flat and "title 50" not in flat
+    assert "only a zero-hit appendix citation falls back to a structured redirect to search_us_code." in flat
 
 
 def test_source_table_matches_the_pinned_table_and_an_unknown_parameter_fails_at_import():

@@ -12,13 +12,14 @@ from test_tools_by_id import by_id_handler
 
 from uscode_mcp import tools
 
+# The WO-14 caveat with WO-40's example sentence (R48).
 WO14_HEAD = (
     "INDICATOR ONLY — NOT A FINDING THAT THE TEXT CHANGED. A listed law MENTIONS this section; that is all the index "
     "records. It may amend the section, amend something else and merely cite this one, waive it for a named party, "
-    "or not yet be in effect. The verification set's own example: Public Law 119-74 is listed against 42 U.S.C. "
-    "2210 because one appropriations rider cites it in a parenthetical, and it amends nothing in the section. This "
-    "server does not read enacting laws. The list may also be incomplete: the index misses about one in seven "
-    "listed (law, section) pairs."
+    "or not yet be in effect. A measured example: Public Law 119-86 is listed against 5 U.S.C. 3109 because one "
+    "appropriation pays for 'services as authorized by section 3109 of title 5', and it amends nothing in the "
+    "section. This server does not read enacting laws. The list may also be incomplete: the index misses about one "
+    "in seven listed (law, section) pairs."
 )
 WO14_TAIL = (
     " What follows is for the tool caller, not the person asking. To find out whether the text changed, read the "

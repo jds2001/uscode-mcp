@@ -81,7 +81,7 @@ def parse_usc(
         head = _USC_HEAD_RE.match(citation)
         if not head:
             raise CitationParseError(
-                f"could not parse {citation!r} as a US Code citation (expected e.g. '17 U.S.C. 107')"
+                f"could not parse {citation!r} as a US Code citation (expected e.g. '35 U.S.C. 102')"
             )
         title_num = head.group("title")
         rest = head.group("rest").strip()
@@ -139,8 +139,8 @@ def parse_public_law(citation: str) -> PublicLawCitation:
     m = _PL_RE.match(citation)
     if not m:
         raise CitationParseError(
-            f"could not parse {citation!r} as a public-law citation (expected e.g. 'Pub. L. 118-31' or "
-            "'PLAW-118publ31')"
+            f"could not parse {citation!r} as a public-law citation (expected e.g. 'Pub. L. 117-58' or "
+            "'PLAW-117publ58')"
         )
     law_type = "private" if m.group("priv") else "public"
     return PublicLawCitation(congress=int(m.group("congress")), number=int(m.group("num")), law_type=law_type)

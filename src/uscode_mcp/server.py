@@ -56,23 +56,23 @@ content in the full payload so you can read exactly the window you need.
 PARAMETER_DESCRIPTIONS: dict[str, dict[str, str]] = {
     "get_us_code_section": {
         "citation": (
-            'A US Code citation as the asker gave it — "17 U.S.C. 107", "17 USC 107", "17 U.S.C. § 107(b)", "42 '
-            'U.S.C. 2210 note". A subsection suffix is stripped and reported; "note" resolves to the containing '
+            'A US Code citation as the asker gave it — "35 U.S.C. 102", "35 USC 102", "35 U.S.C. § 102(b)", "50 '
+            'U.S.C. 1541 note". A subsection suffix is stripped and reported; "note" resolves to the containing '
             "section. Pass this, or title with section."
         ),
-        "title": 'US Code title number as a string ("17"), paired with section — an alternative to citation.',
-        "section": 'Section number within the title ("107", "2210"), paired with title — an alternative to citation.',
+        "title": 'US Code title number as a string ("35"), paired with section — an alternative to citation.',
+        "section": 'Section number within the title ("102", "1541"), paired with title — an alternative to citation.',
         "year": (
             "Annual edition year to read instead of the latest (2023). Ignored with granule_id, which names its own "
             "edition."
         ),
         "granule_id": (
             "A granule id exactly as a search result or an ambiguous candidate list gives it "
-            '("USCODE-2024-title28-app-federalru-rule9"), to read one provision when a citation matches several. Pass'
+            '("USCODE-2024-title18-app-federalru-rule6"), to read one provision when a citation matches several. Pass'
             " the same citation alongside so the staleness check still runs."
         ),
         "package_id": (
-            'The package the granule belongs to ("USCODE-2024-title28"). Optional with granule_id, from which it is '
+            'The package the granule belongs to ("USCODE-2024-title18"). Optional with granule_id, from which it is '
             "otherwise derived."
         ),
         "max_chars": (
@@ -94,8 +94,8 @@ PARAMETER_DESCRIPTIONS: dict[str, dict[str, str]] = {
     "search_us_code": {
         "query": (
             "govinfo query syntax over the USCODE collection: the asker's topical words unquoted (all required); \"an "
-            'exact phrase" in double quotes; fields such as citation:"17 U.S.C. 107", usctitlenum:28, '
-            "title:collateral, packageid:USCODE-2024-title17. collection:USCODE is added when absent; any other "
+            'exact phrase" in double quotes; fields such as citation:"35 U.S.C. 102", usctitlenum:35, '
+            "title:infringement, packageid:USCODE-2024-title35. collection:USCODE is added when absent; any other "
             "collection is refused."
         ),
         "historical": (
@@ -109,13 +109,13 @@ PARAMETER_DESCRIPTIONS: dict[str, dict[str, str]] = {
     },
     "get_public_law": {
         "citation": (
-            'A public-law citation string — "Pub. L. 118-31", "Public Law 118-31", "P.L. 118-31". A private-law '
-            'citation ("Private Law 118-1") is answered as out of scope, not as a failed lookup. Pass this, or '
+            'A public-law citation string — "Pub. L. 117-58", "Public Law 117-58", "P.L. 117-58". A private-law '
+            'citation ("Private Law 117-1") is answered as out of scope, not as a failed lookup. Pass this, or '
             "congress with law_number."
         ),
-        "congress": "Congress number (118), paired with law_number. Names the PUBLIC-law series only.",
+        "congress": "Congress number (117), paired with law_number. Names the PUBLIC-law series only.",
         "law_number": (
-            "Law number within the congress (31), paired with congress. Public laws only — not a private-law number."
+            "Law number within the congress (58), paired with congress. Public laws only — not a private-law number."
         ),
         "format": (
             '"text" (the default) or "uslm" for USLM XML, which packages offer for the 113th Congress (2013) and '
@@ -139,9 +139,9 @@ PARAMETER_DESCRIPTIONS: dict[str, dict[str, str]] = {
     },
     "search_public_laws": {
         "query": (
-            'govinfo query syntax over the PLAW collection: uscodecitation:"42 U.S.C. 2210" for the laws that mention'
-            " a section (recall is incomplete — absence is never evidence), congress:118 docnumber:31, "
-            "publishdate:range(YYYY-MM-DD,), packageid:PLAW-118publ31 <terms> to test one law for terms. "
+            'govinfo query syntax over the PLAW collection: uscodecitation:"35 U.S.C. 102" for the laws that mention'
+            " a section (recall is incomplete — absence is never evidence), congress:117 docnumber:58, "
+            "publishdate:range(YYYY-MM-DD,), packageid:PLAW-117publ58 <terms> to test one law for terms. "
             "collection:PLAW is accepted; any other collection is refused."
         ),
         "page_size": "Results per page; default 20.",
@@ -228,13 +228,13 @@ def create_server(client: GovInfoClient | None = None, tracer: Tracer | None = N
         package_id: Annotated[str | None, _described("get_us_code_section", "package_id")] = None,
     ) -> dict[str, Any]:
         """Resolve a US Code citation and return the section's full text — statutory text, source
-        credits, and statutory notes included (note citations like "42 U.S.C. 2210 note" resolve to
+        credits, and statutory notes included (note citations like "50 U.S.C. 1541 note" resolve to
         the containing section, whose payload contains the notes). Notes are not only editorial —
         statutory notes are enacted law placed under the section; a question about a section's notes
         is about all of them, so list them with structure before answering from one.
 
-        Pass `citation` (accepts "17 U.S.C. 107", "17 USC 107", "17 U.S.C. § 107(b)",
-        "42 U.S.C. 2210 note") or `title` + `section` as separate fields. Subsection suffixes are
+        Pass `citation` (accepts "35 U.S.C. 102", "35 USC 102", "35 U.S.C. § 102(b)",
+        "50 U.S.C. 1541 note") or `title` + `section` as separate fields. Subsection suffixes are
         stripped (the whole section is the retrieval unit). Pass the citation as the asker gave it,
         subsection included — the server strips the suffix and reports whether that subsection exists
         in the statute text. Optional `year` selects a historical
@@ -261,9 +261,9 @@ def create_server(client: GovInfoClient | None = None, tracer: Tracer | None = N
         it is "outdated" or "amended" without reading the listed law. Public laws only
         (`lawtype:public`). The object echoes the exact `query` and `since` bound it used.
 
-        Appendix citations ("28 U.S.C. App.", "28 U.S.C. App. Rule 9") resolve
+        Appendix citations ("18 U.S.C. App.", "18 U.S.C. App. Rule 6") resolve
         directly; when one matches multiple granules the standard disambiguation list is returned,
-        and only a zero-hit appendix citation (e.g. the eliminated title 50 Appendix) falls back to
+        and only a zero-hit appendix citation falls back to
         a structured redirect to search_us_code.
 
         DON'T GUESS OFFSETS in a big section — one call locates, one call reads:
@@ -278,8 +278,10 @@ def create_server(client: GovInfoClient | None = None, tracer: Tracer | None = N
           the section, not worth repeating. It is read from the payload's own upstream field
           markers, so a granule lacking them also gets `omitted` with a reason, never a guess.
         - HEADINGS DESCRIBE WHERE A FIELD OPENS, NOT WHAT IT CONTAINS. They are upstream labels
-          reported verbatim, and a field can run far past what its label suggests — one 38K
-          "Findings" note holds an entire Act. Judge a field by `end_char` - `start_char` and
+          reported verbatim, and a field can run far past what its label suggests — one 42K
+          note headed "Report on Responsible Redeployment of United States Armed Forces From Iraq"
+          holds whole public laws, the 2001 Authorization for Use of Military Force among them.
+          Judge a field by `end_char` - `start_char` and
           search it with `find`; never conclude something is absent because no heading named it.
         - `find` takes a case-insensitive literal substring and reports the true number of
           occurrences in the FULL section with their offsets and context snippets — even when
@@ -310,12 +312,12 @@ def create_server(client: GovInfoClient | None = None, tracer: Tracer | None = N
         discovery path for topics, appendix material, and anything citation resolution redirects
         here. `collection:USCODE` is prepended when the query has no collection clause; a clause
         naming USCODE is accepted, and any other collection clause is refused before searching.
-        Fielded search is available (e.g. `citation:"17 U.S.C. 107"`, `usctitlenum:28`,
+        Fielded search is available (e.g. `citation:"35 U.S.C. 102"`, `usctitlenum:35`,
         `shorttitle:...`). Results are relevance-ordered. Unquoted terms are all required, so start
         with the asker's own topical words, unquoted; double quotes match an exact phrase; `title:`
-        searches section headings (e.g. `title:collateral usctitlenum:12`). The `historical`
+        searches section headings (e.g. `title:infringement usctitlenum:35`). The `historical`
         ARGUMENT (not a query term) includes superseded annual editions. Within-title section-level
-        search: scope by package, `packageid:USCODE-2024-title17 <terms>` — this tests which
+        search: scope by package, `packageid:USCODE-2024-title35 <terms>` — this tests which
         sections contain the terms, not where in a section; `find` on get_us_code_section locates.
         Returns result pointers (ids, dates, download links), not text — follow up with
         get_us_code_section (or pass a result's `granule_id` to it). Pagination via `offset_mark`:
@@ -336,11 +338,11 @@ def create_server(client: GovInfoClient | None = None, tracer: Tracer | None = N
         find: Annotated[str | None, _described("get_public_law", "find")] = None,
     ) -> dict[str, Any]:
         """Resolve a public law and return its text with provenance. Pass `congress` + `law_number`,
-        or a `citation` string ("Pub. L. 118-31", "Public Law 118-31", "P.L. 118-31"). Public laws
+        or a `citation` string ("Pub. L. 117-58", "Public Law 117-58", "P.L. 117-58"). Public laws
         only: a private-law request is a distinct out-of-scope outcome, not a failed lookup.
         `congress` + `law_number` names the PUBLIC-law series only — do not use it for a
-        private-law number (Private Law 118-1 is not Public Law 118-1); pass the citation string
-        ("Private Law 118-1") instead and the server returns the out-of-scope outcome.
+        private-law number (Private Law 117-1 is not Public Law 117-1); pass the citation string
+        ("Private Law 117-1") instead and the server returns the out-of-scope outcome.
         `format="uslm"` returns USLM XML when the package offers it — present for congresses 113
         (2013) and later, absent for 104-112 — and absence is a distinct not-available outcome.
 
@@ -375,7 +377,7 @@ def create_server(client: GovInfoClient | None = None, tracer: Tracer | None = N
         offset_mark: Annotated[str, _described("search_public_laws", "offset_mark")] = "*",
     ) -> dict[str, Any]:
         """Full-text and fielded search over the PLAW collection (public laws only). Reverse lookup —
-        which public laws touch a US Code section — is `uscodecitation:"42 U.S.C. 2210"`. A
+        which public laws touch a US Code section — is `uscodecitation:"35 U.S.C. 102"`. A
         `collection:PLAW` clause is accepted; any other collection clause is refused before
         searching.
 
@@ -385,10 +387,10 @@ def create_server(client: GovInfoClient | None = None, tracer: Tracer | None = N
         never evidence it doesn't touch the section, and this result set must never be presented as
         complete. Full-text matching has unmeasured gaps too: a quoted phrase was measured missing a
         law that contains it verbatim, so absence from any result set here is not evidence of
-        absence. Other useful fields: `congress:118 docnumber:31`, `billscitation:...`, and a date
+        absence. Other useful fields: `congress:117 docnumber:58`, `billscitation:...`, and a date
         bound as `publishdate:range(YYYY-MM-DD,)` (open-ended upper bound measured to work) — do NOT
         use `approveddate:range(...)`, which returns HTTP 500 upstream in every form tried.
-        Within-law presence test: `packageid:PLAW-118publ31 <terms>` says whether that law's text
+        Within-law presence test: `packageid:PLAW-117publ58 <terms>` says whether that law's text
         contains the terms, not where; `find` on get_public_law locates. Returns result pointers,
         not text — follow up with get_public_law.
         """
