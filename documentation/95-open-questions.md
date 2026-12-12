@@ -188,6 +188,8 @@ Q35 — ANSWERED 2026-10-04, ruled R39 (`96-rulings.md`, maintainer text verbati
 
 ## Implementation queue
 
+**2026-12-11, latest: R53 — landing order ruled: WO-42 first, E64 on it, then WO-40 and WO-41 together. The occurrence list for single designators is held pending E64. Owed by the implementation session: WO-42 now; WO-40 and WO-41 after E64. Owed by this session: the WO-42 probe and E64; then the WO-40 and WO-41 probes, E49's after arm and E62. Earlier states follow.**
+
 **2026-12-11, latest: E63 RUN AND CLOSED (O157): on `17 U.S.C. 108(b)`, which exists, gpt-oss denies it in 3 of 10 rows on WO-38's single-designator nonzero string; nano 10 of 10 correct. The string is redrafted (part (4a)) and WO-42 ISSUED; E64 preregistered on X5 and X7. Landing: WO-42 first if E64 is to be clean, then WO-40 and WO-41 together; all three together is acceptable and E64 will say so. For the maintainer: whether single designators should also get the occurrence list. Earlier states follow.**
 
 **2026-12-11, latest: R52 — `X7`, "Tell me what 17 U.S.C. 108(b) says.", added at manifest version 20 and preregistered as E63; running on the WO-38 build. WO-40 and WO-41 may land together, separate commits, WO-40 first, once E63's rows are in. Earlier states follow.**

@@ -488,3 +488,9 @@ Ruled: **(a)** Of the two remedies put for the `find` message's "read around it"
 Maintainer, 2026-12-11, verbatim: "yes, add the 108(b) instrument prompt - and can 40 and 41 land at the same time or must they be sequential?"
 
 Ruled: "Tell me what 17 U.S.C. 108(b) says." is added as an instrument prompt in group X, sourcing `measured`, never gating — the control for WO-38's single-designator nonzero string: a subsection that exists, served the same string that gpt-oss rows read as a report of nonexistence on `28 U.S.C. 1332(f)` (O156e). The second half of the message is a question about landing order, answered by this session and not a ruling: WO-40 and WO-41 may land together as separate commits, WO-40 first, once this prompt's rows are in.
+
+## R53 — 2026-12-11, after O157: WO-42 lands first; the occurrence list for single designators is held
+
+Maintainer, 2026-12-11, verbatim (spelling corrected): "let's hold it for a minute for item 2, and I'll take your advice on 1"
+
+Ruled: **(a)** Landing order, as this session advised: WO-42 lands first; E64 is run on it; then WO-40 and WO-41 land together, WO-40 first. **(b)** Attaching the occurrence list to single-designator responses is held — not ordered, not declined — until E64 shows whether the redrafted wording is enough.
