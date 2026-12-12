@@ -233,3 +233,34 @@ class TestSingleNonzero:
     async def test_two_times(self, make_client):
         out = await get(make_client, fielded_section("<p>(a) A.</p><p>(b) B. (B) b.</p>", "<p>x</p>"), f"{C}(b)")
         assert out["normalization"]["messages"] == [SUBSECTION_NONZERO.format(d="(b)", c=C, n=2, times="times")]
+
+
+class TestSingleNonzeroDeterminesNothing:
+    """WO-42 (40-tools.md part (4a), O157): on 17 U.S.C. 108(b), which exists, WO-38's string
+    led 3 of 10 gpt-oss rows to deny it. The redraft opens with 'was not determined'."""
+
+    STATUTE = "<p>(a) Rights.</p><p>(b) The rights of reproduction under this section, see subsection (b).</p>"
+
+    async def test_an_existing_subsection_gets_the_redrafted_string(self, make_client):
+        out = await get(make_client, fielded_section(self.STATUTE, "<p>x</p>"), "17 U.S.C. 108(b)")
+        (message,) = out["normalization"]["messages"]
+        assert message == SUBSECTION_NONZERO.format(d="(b)", c="17 U.S.C. 108", n=2, times="times")
+        assert "Whether 17 U.S.C. 108 has a subsection (b) was not determined" in message
+        assert "it did not check" in message
+        assert "last_component_occurrences" not in out["normalization"]
+
+    async def test_wo38_conclusion_clause_is_gone(self, make_client):
+        out = await get(make_client, fielded_section(self.STATUTE, "<p>x</p>"), "17 U.S.C. 108(b)")
+        message = out["normalization"]["messages"][0]
+        for gone in ("has no subsection (b): tell the person asking so", "If none does", "counting cross-references"):
+            assert gone not in message
+
+    async def test_zero_and_not_located_beside_it_are_unchanged(self, make_client):
+        from test_tools_uscode import SUBSECTION_NOT_CHECKED, SUBSECTION_ZERO, SUBSECTION_ZERO_NO_NOTES
+
+        zero = await get(make_client, fielded_section(self.STATUTE, "<p>x</p>"), "17 U.S.C. 108(z)")
+        assert zero["normalization"]["messages"] == [
+            SUBSECTION_ZERO.format(d="(z)", c="17 U.S.C. 108", notes=SUBSECTION_ZERO_NO_NOTES)
+        ]
+        unlocated = await get(make_client, fx.SECTION_HTML, "17 U.S.C. 108(b)")
+        assert unlocated["normalization"]["messages"] == [SUBSECTION_NOT_CHECKED.format(d="(b)", c="17 U.S.C. 108")]

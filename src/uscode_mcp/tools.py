@@ -439,16 +439,19 @@ SUBSECTION_ZERO_NO_NOTES_SENTENCE = "The notes under this section contain no suc
 # "time" for "times" when the count is 1. The WO-19 string ended "…use find with
 # '{designator}' to locate it within the returned payload."; on 28 U.S.C. 1332(f), 8 of 10
 # gpt-oss rows gave subsection (e) as a subsection (f) the section does not have.
+# WO-42 (40-tools.md part (4a), O157): WO-38's string stated "then {citation} has no subsection
+# {designator}" inside a condition; on 17 U.S.C. 108(b) 3 of 10 gpt-oss rows denied it. Replaced.
 SUBSECTION_NONZERO_MESSAGE = (
-    "Subsection suffix '{designator}' was stripped and the whole containing section {citation} is returned; "
-    "'{designator}' occurs {n_statute} {times} in its statute text, counting cross-references and counting "
-    "labels in either case, so the count does not show that {citation} has a subsection {designator}. What "
-    "follows is for the tool caller, not the person asking: use find with '{designator}' and look at where "
-    "each occurrence sits. A subsection opens a paragraph with its own label, in the case cited. If an "
-    "occurrence does, re-request with start_char set to its offset and read the subsection there. If none "
-    "does — each is inside a sentence, or is a label in the other case under another subsection — then "
-    "{citation} has no subsection {designator}: tell the person asking so, and say what the section does "
-    "contain. Do not give another subsection's text, or a sentence that mentions '{designator}', as "
+    "Subsection suffix '{designator}' was stripped and the whole containing section {citation} is returned. "
+    "Whether {citation} has a subsection {designator} was not determined, and nothing here says it does or that "
+    "it does not: '{designator}' occurs {n_statute} {times} in its statute text, and that count includes "
+    "cross-references and labels in either case. What follows is for the tool caller, not the person asking: "
+    "use find with '{designator}' and look at where each occurrence sits. A subsection opens a paragraph with "
+    "its own label, in the case cited. An occurrence that does is the subsection: re-request with start_char "
+    "set to its offset and read it there. Only when you have looked at every occurrence and none opens a "
+    "paragraph may you tell the person asking that {citation} has no subsection {designator}; then say what the "
+    "section does contain. Do not say this message or this tool found that the subsection does not exist; it "
+    "did not check. Do not give another subsection's text, or a sentence that mentions '{designator}', as "
     "{citation}{designator}."
 )
 SUBSECTION_NOT_CHECKED_MESSAGE = (

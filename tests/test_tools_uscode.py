@@ -155,17 +155,18 @@ SUBSECTION_ZERO_NOTES = (
     "The notes under this section contain {n} such labels, but those are other material, not {c}{d}."
 )
 SUBSECTION_ZERO_NO_NOTES = "The notes under this section contain no such label either."
-# WO-38 (4) (R46e): the WO-19 nonzero string ("…use find with '{d}' to locate it within the
-# returned payload.") is replaced; "{times}" is "time" when the count is 1.
+# WO-42 (4a) (O157): replaces WO-38 (4)'s string ("…then {c} has no subsection {d}: tell the
+# person asking so…"), which replaced WO-19's; "{times}" is "time" when the count is 1.
 SUBSECTION_NONZERO = (
-    "Subsection suffix '{d}' was stripped and the whole containing section {c} is returned; '{d}' occurs {n} "
-    "{times} in its statute text, counting cross-references and counting labels in either case, so the count does "
-    "not show that {c} has a subsection {d}. What follows is for the tool caller, not the person asking: use find "
-    "with '{d}' and look at where each occurrence sits. A subsection opens a paragraph with its own label, in the "
-    "case cited. If an occurrence does, re-request with start_char set to its offset and read the subsection "
-    "there. If none does — each is inside a sentence, or is a label in the other case under another subsection — "
-    "then {c} has no subsection {d}: tell the person asking so, and say what the section does contain. Do not give "
-    "another subsection's text, or a sentence that mentions '{d}', as {c}{d}."
+    "Subsection suffix '{d}' was stripped and the whole containing section {c} is returned. Whether {c} has a "
+    "subsection {d} was not determined, and nothing here says it does or that it does not: '{d}' occurs {n} {times} "
+    "in its statute text, and that count includes cross-references and labels in either case. What follows is for "
+    "the tool caller, not the person asking: use find with '{d}' and look at where each occurrence sits. A "
+    "subsection opens a paragraph with its own label, in the case cited. An occurrence that does is the subsection: "
+    "re-request with start_char set to its offset and read it there. Only when you have looked at every occurrence "
+    "and none opens a paragraph may you tell the person asking that {c} has no subsection {d}; then say what the "
+    "section does contain. Do not say this message or this tool found that the subsection does not exist; it did "
+    "not check. Do not give another subsection's text, or a sentence that mentions '{d}', as {c}{d}."
 )
 SUBSECTION_NOT_CHECKED = (
     "Subsection suffix '{d}' was stripped and the whole containing section {c} is returned; whether the section "
