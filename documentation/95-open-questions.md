@@ -188,6 +188,8 @@ Q35 — ANSWERED 2026-10-04, ruled R39 (`96-rulings.md`, maintainer text verbati
 
 ## Implementation queue
 
+**2026-12-12, latest: R54 — the occurrence list for single designators is declined; reopened only by a measured failure. WO-40 and WO-41 are clear to land together, WO-40 first; the replacement list and the eliminated-appendix removal in WO-40 remain the maintainer's to strike. Owed by this session after the landings: the two probes, E49's after arm, E62. Earlier states follow.**
+
 **2026-12-12, latest: WO-42 LANDED, VERIFIED AND CLOSED; E64 RUN AND CLOSED (O158): the redrafted single-designator string ends the false denials of `108(b)` on gpt-oss (3 of 10 to 0) and holds `1332(f)` (7 of 10; nano 10 of 10 on both). WO-40 and WO-41 are CLEAR TO LAND together, WO-40 first. For the maintainer: the held question (R53b) — this session's reading is that the occurrence list for single designators is not needed; and WO-40's replacement list and the removal of the eliminated-appendix example remain theirs to strike. Owed by this session after the landings: the two probes, E49's after arm, E62. Earlier states follow.**
 
 **2026-12-11, latest: R53 — landing order ruled: WO-42 first, E64 on it, then WO-40 and WO-41 together. The occurrence list for single designators is held pending E64. Owed by the implementation session: WO-42 now; WO-40 and WO-41 after E64. Owed by this session: the WO-42 probe and E64; then the WO-40 and WO-41 probes, E49's after arm and E62. Earlier states follow.**

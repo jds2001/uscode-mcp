@@ -494,3 +494,9 @@ Ruled: "Tell me what 17 U.S.C. 108(b) says." is added as an instrument prompt in
 Maintainer, 2026-12-11, verbatim (spelling corrected): "let's hold it for a minute for item 2, and I'll take your advice on 1"
 
 Ruled: **(a)** Landing order, as this session advised: WO-42 lands first; E64 is run on it; then WO-40 and WO-41 land together, WO-40 first. **(b)** Attaching the occurrence list to single-designator responses is held — not ordered, not declined — until E64 shows whether the redrafted wording is enough.
+
+## R54 — 2026-12-12, after O158: the occurrence list for single designators is declined
+
+Maintainer, 2026-12-12, verbatim: "let's close it - no need if no one stumbled over it"
+
+Ruled: the question R53b held is closed. A single-designator response does not carry the occurrence list WO-38 attaches for a path's last component: after WO-42 no row of either floor cell denied an existing subsection (O158b), and nothing measured is left for the list to fix. It is reopened only by a measured failure on that branch.
